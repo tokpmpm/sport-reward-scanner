@@ -22,6 +22,19 @@
       "linkLabel":"查看拿鐵可兌換品項"
     },
     {
+      "id":"hilife-chicken-breast-bonus",
+      "store":"萊爾富",
+      "storeKey":"hilife",
+      "emoji":"🍗",
+      "title":"雞胸肉（商品券超值加碼 4 款任選 1）",
+      "lines":["卜蜂川味椒麻雞胸肉100g","卜蜂紐奧良風味雞胸肉100g","大成舒迷雞胸-義式香草95g","大成舒迷雞胸肉-經典原味95g"],
+      "allowance":60,
+      "total":60,
+      "extra":0,
+      "link":"/hilife/#bonus-2",
+      "linkLabel":"查看萊爾富加碼品項"
+    },
+    {
       "id":"hilife-tea-eggs-7",
       "store":"萊爾富",
       "storeKey":"hilife",
