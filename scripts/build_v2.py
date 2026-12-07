@@ -30,6 +30,15 @@ def notice():
 def page_actions(extra=''):
     return f'<nav class="page-actions" aria-label="頁面操作"><a class="home-button" href="/">⌂ 回到首頁</a>{extra}</nav>'
 
+REDEEM_DEADLINE='115/12/31（2026-12-31）24:00'
+def deadline_notice():
+    return ('<aside class="deadline-alert" role="note" aria-label="加碼券使用期限提醒">'
+            '<b class="deadline-title">⚠ 加碼券 12/31（四）24:00 前要用完</b>'
+            f'<p>第一階段加碼券須於 <strong>{REDEEM_DEADLINE} 前</strong>至合作店家使用完畢，逾期視同放棄、不補發也不展延。</p>'
+            '<ul><li>每張限<strong>一次折抵完</strong>，不可分次使用</li><li>限本人使用，<strong>不可轉讓</strong></li>'
+            '<li>結帳前先登入官網「我的任務」，完成<strong>簡訊驗證</strong>後才會產生 QR Code／一維碼</li></ul>'
+            '<a class="deadline-link" href="https://500.gov.tw/registrant/" target="_blank" rel="noreferrer">運動部官方活動頁 ↗</a></aside>')
+
 def footer():
     links=''.join([
         '<a href="https://500.gov.tw/registrant/" target="_blank" rel="noreferrer">運動部官方活動頁 ↗</a>',
@@ -153,12 +162,31 @@ manual_all=f'''<details class="manual-all"><summary><span>查看全部 {len(MANU
 store_routes={'seven':'/7-eleven/','family':'/familymart/','hilife':'/hilife/','pxmart':'/pxmart/','wanjiafu':'/wanjiafu/','lejiakang':'/lejiakang/'}
 store_tags=''.join(f'<a class="store-tag store-tag-link" href="{store_routes[k]}" aria-label="查看 {e(s["short"])} 完整可兌換商品清單"><span>{e(s["short"])}</span><span aria-hidden="true">→</span></a>' for k,s in CAT['stores'].items())
 seo_links=''.join(['<a href="/7-eleven/">揮汗有禮 7-11 可換什麼？</a>','<a href="/familymart/">揮汗有禮全家可換什麼？</a>','<a href="/hilife/">揮汗有禮萊爾富兌換商品</a>','<a href="/product/tea-egg/">揮汗有禮茶葉蛋可以換嗎？</a>'])
-faq_schema={"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"揮汗有禮可以換什麼？","acceptedAnswer":{"@type":"Answer","text":"不同通路品項不同，可直接搜尋商品名稱或查看各通路完整清單；實際仍以官方公告與門市 POS 為準。"}},{"@type":"Question","name":"掃條碼找不到怎麼辦？","acceptedAnswer":{"@type":"Answer","text":"部分商品條碼仍在補充中，掃不到時可直接搜尋商品名稱。"}},{"@type":"Question","name":"這是官方網站嗎？","acceptedAnswer":{"@type":"Answer","text":"不是。本站為非官方整理工具。"}}]}
+HOME_FAQS=[
+    ('加碼券要在什麼時候前用完？','加碼券使用期限自取得後起至 115 年（2026 年）12 月 31 日 24 時止，逾期視同放棄，不補發、不展延，也不能折換現金或更換其他商品。'),
+    ('加碼券怎麼用？可以分次或轉讓嗎？','先登入官網「我的任務」頁面，發送簡訊並通過驗證後，才會產生有效的 QR Code 或一維碼，再到合作店家依現場結帳流程抵用。每張加碼券限一次抵用完畢，不能分次折抵；也限本人使用，不能轉讓他人。'),
+    ('現在還能領加碼券嗎？','不行。第一階段加碼券共 300 萬份，已於活動第 2 週全數兌換完畢並停止發放；自 115 年 9 月 29 日起的「揮汗有禮延續活動」不再發放加碼券。'),
+    ('延續活動的 116 年 500 元運動幣怎麼拿？','延續活動期間（115/9/29–12/6）累計完成 9 週（含）以上運動紀錄上傳並審核通過，可獲得金色數位證書與 116 年 500 元運動幣抽籤資格。限量 5 萬份，符合資格者未滿 5 萬人時人人都有，超過則由電腦抽籤；結果將於 115 年 12 月 31 日前以電子郵件或簡訊通知。'),
+    ('揮汗有禮可以換什麼？','不同通路品項不同，可直接搜尋商品名稱或查看各通路完整清單；實際仍以官方公告與門市 POS 為準。'),
+    ('家樂福可以用揮汗有禮加碼券嗎？','不行。官方公告的合作通路只有 7-ELEVEN、全家、萊爾富、全聯、萬家福、樂家康，家樂福不在名單內。'),
+    ('運動幣和揮汗有禮有什麼不同？','「揮汗有禮」是運動部鼓勵民眾完成運動任務的活動，第一階段獎勵是可在合作通路兌換健康商品的加碼券（部分通路公告稱為「運動幣加碼活動」）。延續活動完成 9 週以上者可取得 116 年 500 元運動幣抽籤資格（限量 5 萬份），運動幣發放時間與適用範圍將配合 116 年運動幣政策另行公告。本站整理的是加碼券在各通路的可兌換商品。'),
+    ('掃條碼找不到怎麼辦？','部分商品條碼仍在補充中。掃不到不代表不能兌換，直接搜尋商品名稱即可。'),
+    ('沒有條碼的茶葉蛋、地瓜、咖啡怎麼查？','可使用上方「沒有條碼／不好掃」的快速入口。'),
+    ('這是官方網站嗎？','不是。本站是非官方查詢工具，兌換仍以官方公告與門市 POS 為準。'),
+]
+faq_schema={"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in HOME_FAQS]}
+faq_html=''.join(f'<details{" open" if i==0 else ""}><summary>{e(q)}</summary><p>{e(a)}</p></details>' for i,(q,a) in enumerate(HOME_FAQS))
 home_schema={"@context":"https://schema.org","@type":"WebApplication","name":"揮汗有禮商品查詢","url":BASE+'/',"applicationCategory":"UtilitiesApplication","operatingSystem":"Any"}
 
-home=f'''<main class="wrap"><header class="mast"><div class="brandline"><a href="/">揮汗有禮商品查詢</a><span class="date-stamp">2026</span></div><h1>揮汗有禮，<span class="marker">搜商品</span><br>就知道能不能換</h1><p class="lead">輸入商品名稱，一次查看 7-ELEVEN、全家、萊爾富、全聯、萬家福、樂家康的官方可兌換清單。</p></header><section class="section" id="search"><div class="section-head"><div><div class="section-kicker">SEARCH</div><h2>搜尋商品</h2></div></div><div class="search-wrap"><input class="search-input" data-product-search type="search" autocomplete="off" placeholder="例如：原萃、舒跑、鮮乳、豆漿、拿鐵…"><span class="search-icon">⌕</span><div class="search-results" data-search-results></div></div></section><section class="scan-panel"><div class="section-head"><div><div class="section-kicker">BARCODE</div><h2>也可以掃條碼快速查</h2></div></div><a class="primary" href="/scan/">▥ 掃商品條碼</a><p class="micro">部分常見包裝商品可直接掃描；掃不到時可改用上方商品名稱搜尋。</p></section><section class="section"><div class="section-head"><div><div class="section-kicker">NO BARCODE</div><h2>沒有條碼／不好掃，直接找</h2></div><span class="micro">現做、散裝、現調商品</span></div><div class="popular-manual">{popular_html}</div>{manual_all}</section><section class="section"><div class="section-head"><div><div class="section-kicker">STORE CATALOGS</div><h2>六大通路完整商品清單</h2></div></div><div class="store-line">{store_tags}</div></section><section class="section"><div class="section-head"><div><div class="section-kicker">POPULAR SEARCHES</div><h2>大家可能在找</h2></div></div><nav class="seo-nav">{seo_links}</nav></section><section class="section"><div class="faq"><details open><summary>掃條碼找不到怎麼辦？</summary><p>部分商品條碼仍在補充中。掃不到不代表不能兌換，直接搜尋商品名稱即可。</p></details><details><summary>沒有條碼的茶葉蛋、地瓜、咖啡怎麼查？</summary><p>可使用上方「沒有條碼／不好掃」的快速入口。</p></details><details><summary>這是官方網站嗎？</summary><p>不是。本站是非官方查詢工具，兌換仍以官方公告與門市 POS 為準。</p></details></div></section>{footer()}</main>'''
+home=(f'''<main class="wrap"><header class="mast"><div class="brandline"><a href="/">揮汗有禮商品查詢</a><span class="date-stamp">2026</span></div><h1>揮汗有禮，<span class="marker">搜商品</span><br>就知道能不能換</h1><p class="lead">輸入商品名稱，一次查看 7-ELEVEN、全家、萊爾富、全聯、萬家福、樂家康的官方可兌換清單。</p></header>{deadline_notice()}'''
+      f'''<section class="section" id="search"><div class="section-head"><div><div class="section-kicker">SEARCH</div><h2>搜尋商品</h2></div></div><div class="search-wrap"><input class="search-input" data-product-search type="search" autocomplete="off" placeholder="例如：原萃、舒跑、鮮乳、豆漿、拿鐵…"><span class="search-icon">⌕</span><div class="search-results" data-search-results></div></div></section>'''
+      f'''<section class="scan-panel"><div class="section-head"><div><div class="section-kicker">BARCODE</div><h2>也可以掃條碼快速查</h2></div></div><a class="primary" href="/scan/">▥ 掃商品條碼</a><p class="micro">部分常見包裝商品可直接掃描；掃不到時可改用上方商品名稱搜尋。</p></section>'''
+      f'''<section class="section"><div class="section-head"><div><div class="section-kicker">NO BARCODE</div><h2>沒有條碼／不好掃，直接找</h2></div><span class="micro">現做、散裝、現調商品</span></div><div class="popular-manual">{popular_html}</div>{manual_all}</section>'''
+      f'''<section class="section"><div class="section-head"><div><div class="section-kicker">STORE CATALOGS</div><h2>六大通路完整商品清單</h2></div></div><div class="store-line">{store_tags}</div></section>'''
+      f'''<section class="section"><div class="section-head"><div><div class="section-kicker">POPULAR SEARCHES</div><h2>大家可能在找</h2></div></div><nav class="seo-nav">{seo_links}</nav></section>'''
+      f'''<section class="section" id="faq"><div class="section-head"><div><div class="section-kicker">FAQ</div><h2>加碼券常見問題</h2></div></div><div class="faq">{faq_html}</div></section>{footer()}</main>''')
 scripts='<script src="/assets/data.js"></script><script src="/assets/official-data.js"></script><script src="/assets/manual-data.js"></script><script src="/assets/search-core.js"></script><script src="/assets/app.js" defer></script>'
-(PUB/'index.html').write_text(layout('揮汗有禮可換什麼？搜尋2026兌換商品｜7-11、全家、萊爾富、全聯','2026 揮汗有禮非官方商品查詢工具。搜尋官方商品清單，也可掃部分商品條碼快速查詢。','/',home,[home_schema,faq_schema],scripts),encoding='utf-8')
+(PUB/'index.html').write_text(layout('揮汗有禮可以換什麼？加碼券 12/31 24:00 前用完｜7-11、全家、萊爾富、全聯兌換清單','揮汗有禮可以換什麼？加碼券須於 2026/12/31 24:00 前用完。一次搜尋 7-11、全家、萊爾富、全聯、萬家福／樂家康官方兌換清單，也可掃商品條碼快速查。','/',home,[home_schema,faq_schema],scripts),encoding='utf-8')
 
 scanner=f'''<main class="wrap scanner-page">{page_actions()}<header class="mast"><div class="section-kicker">BARCODE SCANNER</div><h1>對準條碼，<span class="marker">嗶一下</span></h1><p class="lead">可掃常見 8、12、13 碼商品條碼。掃不到時也能直接搜尋商品名稱。</p></header><div class="camera-shell"><video muted playsinline></video><div class="camera-frame"><span></span></div><div class="camera-status" data-camera-status>正在啟動相機…</div></div><div class="manual"><b>也可以手動輸入條碼</b><form data-manual-form><input data-manual-input inputmode="numeric" maxlength="13" placeholder="輸入 8、12 或 13 碼"><button>查詢</button></form><p class="error" data-manual-error></p></div><div class="disclaimer"><strong>掃不到也沒關係</strong><br>部分商品條碼仍在補充中，找不到時可直接改用商品名稱搜尋。</div>{footer()}</main>'''
 (PUB/'scan/index.html').write_text(layout('揮汗有禮掃條碼查商品｜2026 兌換商品掃描器','用手機相機掃常見商品條碼，查詢揮汗有禮六大合作通路兌換狀態。','/scan/',scanner,None,'<script src="https://unpkg.com/@zxing/browser@0.2.1"></script><script src="/assets/scanner.js" defer></script>'),encoding='utf-8')
@@ -198,10 +226,19 @@ for key,meta in CAT['stores'].items():
     store=OFFICIAL[key]; d=PUB/meta['slug']; d.mkdir(parents=True,exist_ok=True)
     if store['mode']=='category_rules': summary=f"官方開放 {store['officialCategoryCount']} 個商品類別。"; count=f"{store['officialCategoryCount']} 個類別"; body_catalog=render_rules(store)
     elif key=='family': summary=f"官方列出 {store['officialTotal']} 個不重複品項，依分類整理如下。"; count=f"{store['officialTotal']} 個品項"; body_catalog=render_fixed(store)
-    elif key=='hilife': summary=f"50 元加碼券 {store['officialTotal']} 項，另有商品券超值加碼 {store['bonusTotal']} 項。"; count=f"{store['officialTotal']} + {store['bonusTotal']} 項"; body_catalog=render_fixed(store)
+    elif key=='hilife': summary=f"60 元加碼券 {store['officialTotal']} 項，另有商品券超值加碼 {store['bonusTotal']} 項。"; count=f"{store['officialTotal']} + {store['bonusTotal']} 項"; body_catalog=render_fixed(store)
     else: summary=f"官方清單共 {store['officialTotal']} 項列示；同分類的同名商品在畫面上只顯示一次。"; count=f"{store['officialTotal']} 項官方列示"; body_catalog=render_fixed(store)
-    title=f'揮汗有禮 {meta["name"]} 可換什麼？2026 完整官方清單＋掃碼'; desc=f'2026 揮汗有禮 {meta["name"]} 官方可兌換商品／類別完整非官方整理。'
-    page=f'''<main class="wrap store-page">{page_actions('<a class="secondary-button" href="/scan/">▥ 掃商品條碼</a>')}<header class="mast"><div class="section-kicker">2026 揮汗有禮</div><h1>{e(meta['name'])}<br><span class="marker">可換什麼？</span></h1><p class="lead">{e(summary)}</p><div class="catalog-summary"><strong>{e(count)}</strong></div></header>{body_catalog}<div class="source-note catalog-source">資料來源：<a class="source" href="{e(store['source'])}" target="_blank" rel="noreferrer">運動部官方清單 ↗</a></div>{footer()}</main>'''
+    title=f'揮汗有禮 {meta["name"]} 可換什麼？2026 完整官方清單＋掃碼'; desc=f'2026 揮汗有禮 {meta["name"]} 官方可兌換商品／類別完整非官方整理。加碼券 12/31 24:00 前用完。'
+    if key=='family':
+        title='揮汗有禮全家可以換什麼？Let\'s Café、厚奶拿鐵、FMC 完整清單'
+        desc=f"揮汗有禮全家可兌換 {store['officialTotal']} 項：Let's Café 美式／拿鐵／厚奶拿鐵、Let's Tea、FMC 無糖茶與天然水、茶葉蛋、地瓜、雞胸肉餐盒等官方清單整理。加碼券 12/31 24:00 前用完。"
+    elif key=='pxmart':
+        title=f"揮汗有禮全聯可以換什麼？{store['officialCategoryCount']} 類官方清單＋商品例子"
+        desc=f"揮汗有禮全聯可兌換 {store['officialCategoryCount']} 類：鮮乳、豆漿、洗選蛋、無糖優酪乳、希臘優格、燕麥片、成人奶粉、雞精、維他命、堅果等，附官方列舉商品例子。加碼券 12/31 24:00 前用完。"
+    elif key=='hilife':
+        title=f"揮汗有禮萊爾富可以換什麼？{store['officialTotal']} 項＋加碼 {store['bonusTotal']} 項完整清單"
+        desc=f"揮汗有禮萊爾富可兌換 {store['officialTotal']} 項，另有加碼 {store['bonusTotal']} 項：咖啡、果昔、鮮乳、豆漿、礦泉水、果蔬汁、雞胸肉、茶葉蛋等官方清單整理。加碼券 12/31 24:00 前用完。"
+    page=f'''<main class="wrap store-page">{page_actions('<a class="secondary-button" href="/scan/">▥ 掃商品條碼</a>')}<header class="mast"><div class="section-kicker">2026 揮汗有禮</div><h1>{e(meta['name'])}<br><span class="marker">可換什麼？</span></h1><p class="lead">{e(summary)}</p><div class="catalog-summary"><strong>{e(count)}</strong></div></header>{deadline_notice()}{body_catalog}<div class="source-note catalog-source">資料來源：<a class="source" href="{e(store['source'])}" target="_blank" rel="noreferrer">運動部官方清單 ↗</a></div>{footer()}</main>'''
     (d/'index.html').write_text(layout(title,desc,f'/{meta["slug"]}/',page,{"@context":"https://schema.org","@type":"WebPage","name":title,"url":f'{BASE}/{meta["slug"]}/'}),encoding='utf-8')
 
 # Internal QA page: kept for maintenance, but hidden from navigation/search engines.

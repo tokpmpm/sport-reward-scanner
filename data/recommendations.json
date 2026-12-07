@@ -61,21 +61,6 @@
       "linkLabel":"查看全聯可兌換類別"
     },
     {
-      "id":"hilife-small-farm-milk",
-      "store":"萊爾富",
-      "storeKey":"hilife",
-      "emoji":"🐄",
-      "title":"小農晶品鮮乳 935ml",
-      "lines":["小農晶品鮮乳 935ml × 1"],
-      "allowance":60,
-      "total":75,
-      "extra":15,
-      "image":"/assets/recommendations/small-farm-milk.webp",
-      "imageAlt":"萊爾富小農晶品鮮乳實拍",
-      "link":"/hilife/",
-      "linkLabel":"查看萊爾富完整清單"
-    },
-    {
       "id":"prosperity-large-yogurt",
       "store":"萬家福／樂家康",
       "storeKey":"prosperity",

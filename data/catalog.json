@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-09-06",
+  "updatedAt": "2026-12-07",
   "stores": {
     "seven": {
       "name": "7-ELEVEN",
@@ -63,7 +63,7 @@
       "stores": {
         "seven": {"status": "exact", "items": ["寶礦力水得PET580"]},
         "family": {"status": "exact", "items": ["寶礦力水得 580ml"]},
-        "hilife": {"status": "exact", "items": ["寶礦力水得PET580"]},
+        "hilife": {"status": "exact", "items": ["寶礦力水得PET 580ml"]},
         "pxmart": {"status": "category", "items": ["運動飲料"]},
         "wanjiafu": {"status": "category", "items": ["運動飲料"]},
         "lejiakang": {"status": "category", "items": ["運動飲料"]}
@@ -78,7 +78,7 @@
       "stores": {
         "seven": {"status": "exact", "items": ["舒跑運動飲料PET590"]},
         "family": {"status": "exact", "items": ["舒跑運動飲料 590ml"]},
-        "hilife": {"status": "exact", "items": ["舒跑PET590"]},
+        "hilife": {"status": "exact", "items": ["舒跑PET 590ml"]},
         "pxmart": {"status": "category", "items": ["運動飲料"]},
         "wanjiafu": {"status": "category", "items": ["運動飲料"]},
         "lejiakang": {"status": "category", "items": ["運動飲料"]}
@@ -93,7 +93,7 @@
       "stores": {
         "seven": {"status": "exact", "items": ["黑松FIN補給飲料PET580"]},
         "family": {"status": "exact", "items": ["黑松FIN補給飲料 580ml"]},
-        "hilife": {"status": "exact", "items": ["黑松FIN補給飲料PET580"]},
+        "hilife": {"status": "exact", "items": ["FIN補給飲料580ml"]},
         "pxmart": {"status": "category", "items": ["運動飲料"]},
         "wanjiafu": {"status": "category", "items": ["運動飲料"]},
         "lejiakang": {"status": "category", "items": ["運動飲料"]}
@@ -153,7 +153,7 @@
       "stores": {
         "seven": {"status": "exact", "items": ["統一UNI water純水PET550"]},
         "family": {"status": "exact", "items": ["UNI water純水550ml"]},
-        "hilife": {"status": "unknown", "items": []},
+        "hilife": {"status": "exact", "items": ["統一Uni Water 550ml"]},
         "pxmart": {"status": "unknown", "items": []},
         "wanjiafu": {"status": "category", "items": ["瓶裝水"]},
         "lejiakang": {"status": "category", "items": ["瓶裝水"]}
@@ -183,7 +183,7 @@
       "stores": {
         "seven": {"status": "unknown", "items": []},
         "family": {"status": "unknown", "items": []},
-        "hilife": {"status": "exact", "items": ["統一AB+無加糖優格200g"]},
+        "hilife": {"status": "unknown", "items": []},
         "pxmart": {"status": "category", "items": ["無糖優格"]},
         "wanjiafu": {"status": "category", "items": ["優格"]},
         "lejiakang": {"status": "category", "items": ["優格"]}
@@ -244,7 +244,7 @@
       "stores": {
         "seven": {"status": "exact", "items": ["茶葉蛋", "黃金滷蛋(站)", "黃金滷蛋", "黃金水煮蛋", "黃金水煮蛋", "所長經典茶葉蛋"]},
         "family": {"status": "exact", "items": ["茶葉蛋"]},
-        "hilife": {"status": "exact", "items": ["茶葉蛋50g"]},
+        "hilife": {"status": "exact", "items": ["茶葉蛋(入倉)"]},
         "pxmart": {"status": "unknown", "items": []},
         "wanjiafu": {"status": "category", "items": ["蛋類／茶葉蛋"]},
         "lejiakang": {"status": "category", "items": ["蛋類／茶葉蛋"]}
@@ -277,7 +277,7 @@
       "stores": {
         "seven": {"status": "exact", "items": ["黃金水煮蛋等熟食蛋品項"]},
         "family": {"status": "exact", "items": ["溫泉蛋／溏心蛋類品項"]},
-        "hilife": {"status": "exact", "items": ["溫泉蛋／熟食蛋品項"]},
+        "hilife": {"status": "exact", "items": ["HI-L溏心溫泉蛋"]},
         "pxmart": {"status": "unknown", "items": []},
         "wanjiafu": {"status": "category", "items": ["蛋類"]},
         "lejiakang": {"status": "category", "items": ["蛋類"]}
@@ -293,7 +293,7 @@
       "stores": {
         "seven": {"status": "exact", "items": ["芭樂切片", "繽紛綜合水果餐盒", "蘋果切片", "OPEN-富士蘋果袋", "OPEN-芭樂切片", "橘肉洋香瓜切片", "紐西蘭黃金奇異果切片", "西瓜鑽石杯", "鳳梨切片分享盒", "紐西蘭星空蘋果切片", "OPEN-紐西蘭富士蘋果袋", "鳳梨鮮削杯400g", "鮮果繽紛杯", "紐西蘭愛妃蘋果切片", "金煌芒果切片", "紐西蘭Diva女神蘋果切片", "紐西蘭雙色奇異果切片", "紐西蘭黃金奇異果切片200g", "紅肉火龍果切片", "繽紛水果拼盤", "夏日芒果切片", "牛奶鳳梨切片", "紅肉火龍果切片分享盒", "白肉火龍果切片", "OPEN-水梨袋"]},
         "family": {"status": "exact", "items": ["香蕉／綜合水果等（依官方清單）"]},
-        "hilife": {"status": "unknown", "items": []},
+        "hilife": {"status": "exact", "items": ["切片珍珠芭樂", "切片富士蘋果", "切片紅心芭樂", "木瓜切盤", "火龍果切盤"]},
         "pxmart": {"status": "unknown", "items": []},
         "wanjiafu": {"status": "category", "items": ["水果"]},
         "lejiakang": {"status": "category", "items": ["水果"]}
@@ -310,7 +310,7 @@
       "stores": {
         "seven": {"status": "exact", "items": ["CITY CAFE 美式咖啡指定品項"]},
         "family": {"status": "exact", "items": ["Let's Café 美式咖啡指定品項"]},
-        "hilife": {"status": "unknown", "items": []},
+        "hilife": {"status": "exact", "items": ["美式咖啡(冰/熱)", "特濃美式咖啡(冰/熱)"]},
         "pxmart": {"status": "unknown", "items": []},
         "wanjiafu": {"status": "category", "items": ["無糖咖啡"]},
         "lejiakang": {"status": "category", "items": ["無糖咖啡"]}
@@ -326,7 +326,7 @@
       "stores": {
         "seven": {"status": "exact", "items": ["現萃純茶指定品項"]},
         "family": {"status": "exact", "items": ["Let's Tea 純茶指定品項"]},
-        "hilife": {"status": "unknown", "items": []},
+        "hilife": {"status": "exact", "items": ["四季春青茶(冰/熱)", "紅玉紅茶(冰/熱)"]},
         "pxmart": {"status": "unknown", "items": []},
         "wanjiafu": {"status": "category", "items": ["無糖茶"]},
         "lejiakang": {"status": "category", "items": ["無糖茶"]}

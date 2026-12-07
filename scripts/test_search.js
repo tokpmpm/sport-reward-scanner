@@ -35,7 +35,7 @@ const variants=[
   ['大冰單品美式(安提瓜)','family','大冰單品美式（安提瓜）'],
   ['御茶園四季春1.25L','family','御茶園台灣四季春１．２５Ｌ'],
   ['寶礦力 ion water','family','寶礦力水得ｉｏｎｗａｔｅｒ'],
-  ['光泉黑豆漿400ml','hilife','光泉無加糖黑豆漿400ML'],
+  ['光泉黑豆漿400ml','hilife','光泉無加糖黑豆漿400ml'],
   ['統一UNI water 550','seven','統一UNI water純水PET550']
 ];
 for(const [q,storeKey,target] of variants){

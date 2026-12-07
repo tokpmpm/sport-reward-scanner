@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-09-06",
+  "updatedAt": "2026-12-07",
   "groups": [
     {"id":"hot-food","label":"現做熱食","items":["tea-egg","onsen-egg","sweet-potato","potato","corn"]},
     {"id":"coffee","label":"現調咖啡","items":["americano","latte","milk-latte","specialty-coffee"]},
@@ -8,11 +8,11 @@
   ],
   "lookups": [
     {
-      "id":"tea-egg","name":"茶葉蛋","aliases":["滷蛋","茶葉蛋50g"],"popular":true,
+      "id":"tea-egg","name":"茶葉蛋","aliases":["滷蛋","茶葉蛋50g","茶葉蛋(入倉)"],"popular":true,
       "stores":{
         "seven":[{"category":"茶葉蛋/黃金滷蛋/水煮蛋"}],
         "family":[{"category":"茶葉蛋"}],
-        "hilife":[{"category":"蛋類","includeAny":["茶葉蛋"]}],
+        "hilife":[{"category":"蛋製品","includeAny":["茶葉蛋"]}],
         "wanjiafu":[{"category":"蛋類"}],
         "lejiakang":[{"category":"蛋類"}]
       }
@@ -22,7 +22,7 @@
       "stores":{
         "seven":[{"category":"冷藏熟食蛋","includeAny":["溫泉蛋","半熟蛋","水煮蛋"]},{"category":"茶葉蛋/黃金滷蛋/水煮蛋","includeAny":["水煮蛋"]}],
         "family":[{"category":"健康志向","includeAny":["溫泉蛋"]}],
-        "hilife":[{"category":"蛋類","includeAny":["溫泉蛋","溏心"]}],
+        "hilife":[{"category":"蛋製品","includeAny":["溫泉蛋","溏心"]}],
         "wanjiafu":[{"category":"蛋類"}],
         "lejiakang":[{"category":"蛋類"}]
       }
@@ -45,7 +45,8 @@
     {
       "id":"corn","name":"玉米","aliases":["蒸玉米","黃金玉米","糯玉米"],"popular":false,
       "stores":{
-        "seven":[{"category":"蒸玉米"}]
+        "seven":[{"category":"蒸玉米"}],
+        "hilife":[{"category":"水果","includeAny":["玉米"]}]
       }
     },
     {
@@ -53,6 +54,7 @@
       "stores":{
         "seven":[{"category":"香蕉"}],
         "family":[{"category":"水果","includeAny":["香蕉"]},{"category":"健康志向","includeAny":["香蕉","山採蕉"]}],
+        "hilife":[{"category":"水果","includeAny":["香蕉"]}],
         "wanjiafu":[{"category":"水果"}],
         "lejiakang":[{"category":"水果"}]
       }
@@ -62,6 +64,7 @@
       "stores":{
         "seven":[{"category":"切片水果"}],
         "family":[{"category":"水果","excludeAny":["香蕉"]}],
+        "hilife":[{"category":"水果","includeAny":["切片","切盤"]}],
         "wanjiafu":[{"category":"水果"}],
         "lejiakang":[{"category":"水果"}]
       }
@@ -71,6 +74,7 @@
       "stores":{
         "seven":[{"category":"美式"},{"category":"濃萃美式"},{"category":"特選美式"},{"category":"精品咖啡","includeAny":["美式","熱美","冰美"]}],
         "family":[{"category":"Let's Café","includeAny":["美式"]}],
+        "hilife":[{"category":"咖啡","includeAny":["美式"]}],
         "wanjiafu":[{"category":"無糖咖啡"}],
         "lejiakang":[{"category":"無糖咖啡"}]
       }
@@ -79,28 +83,32 @@
       "id":"latte","name":"拿鐵","aliases":["咖啡拿鐵"],"popular":true,
       "stores":{
         "seven":[{"category":"拿鐵"},{"category":"濃萃拿鐵"},{"category":"特選拿鐵"},{"category":"精品咖啡","includeAny":["拿鐵","熱拿","冰拿"]}],
-        "family":[{"category":"Let's Café","includeAny":["拿鐵"]}]
+        "family":[{"category":"Let's Café","includeAny":["拿鐵"]}],
+        "hilife":[{"category":"咖啡","includeAny":["拿鐵"]}]
       }
     },
     {
       "id":"milk-latte","name":"厚乳／厚奶拿鐵","aliases":["厚乳拿鐵","厚奶拿鐵"],"popular":false,
       "stores":{
         "seven":[{"category":"厚乳拿鐵"},{"category":"精品咖啡","includeAny":["厚拿鐵"]}],
-        "family":[{"category":"Let's Café","includeAny":["厚奶拿鐵"]}]
+        "family":[{"category":"Let's Café","includeAny":["厚奶拿鐵"]}],
+        "hilife":[{"category":"咖啡","includeAny":["重乳拿鐵"]}]
       }
     },
     {
       "id":"specialty-coffee","name":"精品／單品咖啡","aliases":["精品咖啡","單品咖啡"],"popular":false,
       "stores":{
         "seven":[{"category":"精品咖啡"}],
-        "family":[{"category":"Let's Café","includeAny":["單品"]}]
+        "family":[{"category":"Let's Café","includeAny":["單品"]}],
+        "hilife":[{"category":"咖啡","includeAny":["藝妓"]}]
       }
     },
     {
       "id":"fresh-tea","name":"現萃無糖茶／純茶","aliases":["現萃茶","純茶","Lets Tea"],"popular":true,
       "stores":{
         "seven":[{"category":"現萃茶/不可思議茶bar(純茶)"}],
-        "family":[{"category":"Let's Tea","excludeAny":["奶茶","醇奶茶"]}]
+        "family":[{"category":"Let's Tea","excludeAny":["奶茶","醇奶茶"]}],
+        "hilife":[{"category":"現煮飲品","includeAny":["四季春青茶","紅玉紅茶"]}]
       }
     }
   ]
