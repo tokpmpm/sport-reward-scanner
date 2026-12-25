@@ -245,13 +245,13 @@ for key,meta in CAT['stores'].items():
     else: summary=f"2026 年官方清單共 {store['officialTotal']} 項列示；同分類的同名商品在畫面上只顯示一次。"; count=f"{store['officialTotal']} 項官方列示"; body_catalog=render_fixed(store)
     title=f'揮汗有禮 {meta["name"]} 可換什麼？{LIST_LABEL}（依官方清單整理）＋掃碼'; desc=f'揮汗有禮 {meta["name"]} {LIST_LABEL}，依官方清單整理的可兌換商品／類別。{STATUS_LINE}'
     if key=='family':
-        title=f"揮汗有禮全家可以換什麼？ {LIST_LABEL}：Let's Café、厚奶拿鐵、FMC"
+        title=f"揮汗有禮全家可以換什麼？{LIST_LABEL}：Let's Café、厚奶拿鐵、FMC"
         desc=f"揮汗有禮全家 {LIST_LABEL}共 {store['officialTotal']} 項：Let's Café 美式／拿鐵／厚奶拿鐵、Let's Tea、FMC 無糖茶與天然水、茶葉蛋、地瓜、雞胸肉餐盒等，依官方清單整理。{STATUS_LINE}"
     elif key=='pxmart':
-        title=f"揮汗有禮全聯可以換什麼？ {LIST_LABEL}：{store['officialCategoryCount']} 類＋商品例子"
+        title=f"揮汗有禮全聯可以換什麼？{LIST_LABEL}：{store['officialCategoryCount']} 類＋商品例子"
         desc=f"揮汗有禮全聯 {LIST_LABEL}共 {store['officialCategoryCount']} 類：鮮乳、豆漿、洗選蛋、無糖優酪乳、希臘優格、燕麥片、成人奶粉、雞精、維他命、堅果等，依官方清單整理並附商品例子。{STATUS_LINE}"
     elif key=='hilife':
-        title=f"揮汗有禮萊爾富可以換什麼？ {LIST_LABEL}：{store['officialTotal']} 項＋加碼 {store['bonusTotal']} 項"
+        title=f"揮汗有禮萊爾富可以換什麼？{LIST_LABEL}：{store['officialTotal']} 項＋加碼 {store['bonusTotal']} 項"
         desc=f"揮汗有禮萊爾富 {LIST_LABEL}共 {store['officialTotal']} 項，另有加碼 {store['bonusTotal']} 項：咖啡、果昔、鮮乳、豆漿、礦泉水、果蔬汁、雞胸肉、茶葉蛋等，依官方清單整理。{STATUS_LINE}"
     page=f'''<main class="wrap store-page">{page_actions('<a class="secondary-button" href="/scan/">▥ 掃商品條碼</a>')}<header class="mast"><div class="section-kicker">揮汗有禮可換什麼？</div><h1>{e(meta['name'])}<br><span class="marker">{LIST_LABEL}</span></h1><p class="lead">{e(summary)}</p><div class="catalog-summary"><strong>{e(count)}</strong></div></header>{list_notice()}{body_catalog}<div class="source-note catalog-source">資料來源：<a class="source" href="{e(store['source'])}" target="_blank" rel="noreferrer">運動部官方清單 ↗</a></div>{footer()}</main>'''
     (d/'index.html').write_text(layout(title,desc,f'/{meta["slug"]}/',page,{"@context":"https://schema.org","@type":"WebPage","name":title,"url":f'{BASE}/{meta["slug"]}/'}),encoding='utf-8')
