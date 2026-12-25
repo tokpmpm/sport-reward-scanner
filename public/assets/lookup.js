@@ -1,7 +1,7 @@
 (function(){
   const data=window.SPORT_DATA,official=window.SPORT_OFFICIAL,barcodeDb=window.SPORT_BARCODES;
-  document.querySelector('.wait')?.classList.remove('wait');
-  if(!data)return;
+  // 資料不完整時不顯示結果，頁面會改成「查詢沒有完成」，避免誤說查無商品。
+  if(!data||!official||!barcodeDb)return;
   const params=new URLSearchParams(location.search);
   const barcode=(params.get('barcode')||'').replace(/\D/g,'');
   const root=document.querySelector('[data-lookup-root]'),detail=document.querySelector('[data-lookup-detail]');

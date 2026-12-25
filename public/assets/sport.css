@@ -215,8 +215,12 @@ mark{background:var(--ball);color:inherit;padding:0 1px}
 .src-list{display:flex;flex-wrap:wrap;gap:0 1.5rem}
 .src a,.src-list a{font-size:1.125rem;display:inline-flex;min-height:3rem;align-items:center}
 
-/* 掃碼結果出來前，先不顯示下方內容，避免結果出現時整段往下跳 */
-.wait .expire,.wait~.foot{visibility:hidden}
+/* 掃碼結果頁：查詢中先留出結果的高度，下方提醒才不會往下跳；沒有結果時顯示失敗說明 */
+.lookup{display:flow-root}
+.asking .lookup,.slow .lookup{min-height:30rem}
+.fit-3 .asking [data-lookup-detail]{min-height:30vh}
+.asking .failed,.slow .failed,.found .failed,.asking .retry,.found .retry{display:none}
+.retry{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.2rem}
 
 /* 掃條碼 */
 .camera-shell{--cam:max(46vh,220px);position:relative;max-width:45rem;margin-top:1.2rem;border-radius:var(--r);overflow:hidden;background:var(--ink)}

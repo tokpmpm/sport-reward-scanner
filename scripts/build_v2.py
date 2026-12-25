@@ -292,8 +292,14 @@ scanner=f'''<main id="main"><div class="hero tight"><div class="wrap">{CRUMB}<h1
 <div class="wrap"><p class="note tail"><strong>掃不到也沒關係</strong><br>部分商品條碼仍在補充中，找不到時可直接改用商品名稱搜尋。</p></div></main>'''
 (PUB/'scan/index.html').write_text(layout('揮汗有禮掃條碼查商品｜2026 兌換商品掃描器','用手機相機掃常見商品條碼，查詢揮汗有禮六大合作通路的 2026 年兌換清單。'+STATUS_LINE,'/scan/',scanner,None,'<script src="https://unpkg.com/@zxing/browser@0.2.1"></script><script src="/assets/scanner.js" defer></script>'),encoding='utf-8')
 
-lookup_body=f'''<main id="main" class="wait"><div class="hero tight"><div class="wrap">{CRUMB}<div data-lookup-root><p class="lead">正在查詢商品…</p></div></div></div>{list_notice()}<div class="wrap" data-lookup-detail></div></main>'''
-lookup_scripts='<script src="/assets/data.js"></script><script src="/assets/official-data.js"></script><script src="/assets/manual-data.js"></script><script src="/assets/barcodes.js"></script><script src="/assets/search-core.js"></script><script src="/assets/lookup.js" defer></script>'
+# 失敗說明直接寫在網頁裡，關閉 JavaScript 或檔案載入失敗時都看得到；程式能跑才先改成「正在查詢」。
+# 查詢程式不論成功、失敗或沒載入，DOMContentLoaded 時沒有結果標題就算失敗。href="" 會重新開啟同一個網址，保留條碼。
+LOOKUP_WAIT='''<script>(function(){var m=document.getElementById("main"),r=document.querySelector("[data-lookup-root]");
+m.className="asking";r.innerHTML='<p class="lead">正在查詢商品…</p>';
+setTimeout(function(){if(m.className=="asking"){m.className="slow";r.innerHTML='<p class="lead">網路比較慢，還在查詢。可以再等一下，或改用下面的方式。</p>'}},10000);
+document.addEventListener("DOMContentLoaded",function(){var ok=r.querySelector("h1");m.className=ok?"found":"";if(!ok)r.innerHTML=""})})()</script>'''
+lookup_body=f'''<main id="main"><div class="hero tight"><div class="wrap">{CRUMB}<div class="lookup"><div data-lookup-root></div>{LOOKUP_WAIT}<div class="failed"><h1>查詢沒有完成</h1><p class="lead">可能是網路不穩，商品資料沒有載入。這不代表商品不能兌換。</p><noscript><p class="lead">這個瀏覽器關閉了 JavaScript，請先開啟 JavaScript 再重新查詢。</p></noscript></div><p class="retry"><a class="scan" href="">重新查詢</a><a class="btn line" href="/">改用商品名稱搜尋</a></p></div></div></div>{list_notice()}<div class="wrap" data-lookup-detail></div></main>'''
+lookup_scripts='<script src="/assets/data.js"></script><script src="/assets/official-data.js"></script><script src="/assets/barcodes.js"></script><script src="/assets/lookup.js" defer></script>'
 (PUB/'lookup/index.html').write_text(layout(f'揮汗有禮商品掃碼結果｜{LIST_LABEL}非官方查詢','掃描商品條碼後顯示六大合作通路的 2026 年揮汗有禮兌換清單。'+STATUS_LINE,'/lookup/',lookup_body,None,lookup_scripts,'noindex,follow'),encoding='utf-8')
 
 def item_list(items):
