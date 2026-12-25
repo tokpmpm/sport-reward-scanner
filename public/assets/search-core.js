@@ -38,13 +38,13 @@
       const meta=data?.stores?.[storeKey];if(!meta)return;
       if(store.mode==='category_rules'){
         (store.categories||[]).forEach((cat,idx)=>uniquePush(rows,seen,{
-          type:'official-rule',storeKey,storeName:meta.name,name:cat.name,category:`${meta.name} · 官方可兌換類別`,aliases:[cat.examples||''],href:`/${meta.slug}/#cat-${idx+1}`,tag:'官方類別'
+          type:'official-rule',storeKey,storeName:meta.name,name:cat.name,category:`${meta.name} · 2026 年官方可兌換類別`,aliases:[cat.examples||''],href:`/${meta.slug}/#cat-${idx+1}`,tag:'2026 類別'
         },`rule|${storeKey}|${cat.name}`));
         return;
       }
       const groups=[...(store.categories||[]).map((c,i)=>({cat:c,idx:i+1,prefix:'cat'})),...(store.bonusCategories||[]).map((c,i)=>({cat:c,idx:i+1,prefix:'bonus'}))];
       groups.forEach(({cat,idx,prefix})=>(cat.items||[]).forEach(item=>uniquePush(rows,seen,{
-        type:'official-item',storeKey,storeName:meta.name,name:item,category:`${meta.name} · ${cat.name}`,aliases:[cat.name,meta.name],href:`/${meta.slug}/#${prefix}-${idx}`,tag:'官方清單'
+        type:'official-item',storeKey,storeName:meta.name,name:item,category:`${meta.name} · ${cat.name}`,aliases:[cat.name,meta.name],href:`/${meta.slug}/#${prefix}-${idx}`,tag:'2026 清單'
       },`official|${storeKey}|${cat.name}|${item}`)));
     });
     return rows.map((r,index)=>{

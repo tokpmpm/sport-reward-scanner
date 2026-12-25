@@ -8,7 +8,7 @@
       const label=tag.textContent.trim(),href=storeRoutes[label];
       if(!href||tag.tagName==='A')return;
       const link=document.createElement('a');link.className=tag.className+' store-tag-link';link.href=href;
-      link.setAttribute('aria-label',`查看 ${label} 完整可兌換商品清單`);
+      link.setAttribute('aria-label',`查看 ${label} 2026 年可兌換商品清單`);
       const text=document.createElement('span');text.textContent=label;
       const arrow=document.createElement('span');arrow.setAttribute('aria-hidden','true');arrow.textContent='→';
       link.append(text,arrow);tag.replaceWith(link);
@@ -32,7 +32,7 @@
     const hits=engine.search(index,q);state.set(input,{q,hits});
     const shown=showAll?hits:hits.slice(0,10);
     const rows=shown.map(p=>`<a class="search-row" href="${p.href}"><span><b>${esc(p.name)}</b><small>${esc(p.category)}</small></span><em>${esc(p.tag||'')}</em></a>`).join('');
-    if(!hits.length){box.innerHTML='<div class="search-row"><span><b>目前沒找到</b><small>可改用較短的品牌或商品名稱，或查看完整通路清單。</small></span></div>';return}
+    if(!hits.length){box.innerHTML='<div class="search-row"><span><b>目前沒找到</b><small>可改用較短的品牌或商品名稱，或查看各通路 2026 年清單。</small></span></div>';return}
     const more=!showAll&&hits.length>10?`<button class="search-more" type="button" data-search-more>查看全部 ${hits.length} 筆</button>`:'';
     const collapse=showAll&&hits.length>10?'<button class="search-more" type="button" data-search-less>收合搜尋結果</button>':'';
     box.innerHTML=`<div class="search-count">找到 ${hits.length} 筆</div>${rows}${more}${collapse}`;

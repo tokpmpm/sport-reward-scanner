@@ -80,13 +80,13 @@ for item in items:
     )
 
 section = f'''<section class="recommendation-section" data-recommendations>
-<div class="section-head"><div><div class="section-kicker">COMMUNITY PICKS</div><h2>50 元怎麼換最划算？</h2></div><span class="micro">部分通路有加碼</span></div>
-<p class="recommendation-intro">網友實際兌換組合，直接看要補多少。7-ELEVEN、全家可用 55 元，萊爾富可用 60 元。</p>
+<div class="section-head"><div><div class="section-kicker">COMMUNITY PICKS</div><h2>2026 年 50 元怎麼換最划算？</h2></div><span class="micro">部分通路有加碼</span></div>
+<p class="recommendation-intro">2026 加碼券的網友實際兌換組合，直接看要補多少。7-ELEVEN、全家可折 55 元，萊爾富可折 60 元。</p>
 <div class="allowance-strip" aria-label="各通路可折額度">{allowance_html}</div>
 <div class="recommendation-filters" aria-label="篩選推薦通路">{filter_html}</div>
 <div class="recommendation-grid">{''.join(cards)}</div>
 <div class="recommendation-empty" data-recommendation-empty>目前這個通路還沒有網友推薦組合。</div>
-<p class="recommendation-note">網友回報整理（{e(DATA['updatedAt'])}）。價格、促銷、庫存與門市狀況可能不同，實際可兌換品項與補差額仍以官方公告及現場 POS 為準。</p>
+<p class="recommendation-note">2026 年網友回報整理（{e(DATA['updatedAt'])}）。價格、促銷、庫存與門市狀況可能不同，實際可兌換品項與補差額仍以官方公告及現場 POS 為準。</p>
 </section>'''
 
 index = PUB / 'index.html'

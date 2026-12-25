@@ -62,15 +62,15 @@ data_path.write_text(prefix + json.dumps(data, ensure_ascii=False, separators=('
 # Homepage: one shared channel card and neutral wording.
 home_path = PUB / 'index.html'
 home = home_path.read_text(encoding='utf-8')
-home = home.replace('一次查看 7-ELEVEN、全家、萊爾富、全聯、萬家福、樂家康的官方可兌換清單。',
-                    '一次查看 7-ELEVEN、全家、萊爾富、全聯、萬家福／樂家康的官方可兌換清單。')
-home = home.replace('<h2>六大通路完整商品清單</h2>', '<h2>合作通路完整商品清單</h2>')
+home = home.replace('一次查看 7-ELEVEN、全家、萊爾富、全聯、萬家福、樂家康的 2026 年可兌換清單。',
+                    '一次查看 7-ELEVEN、全家、萊爾富、全聯、萬家福／樂家康的 2026 年可兌換清單。')
+home = home.replace('<h2>2026 六大通路商品清單</h2>', '<h2>2026 合作通路商品清單</h2>')
 chip_pattern = re.compile(
     r'<a class="store-tag store-tag-link" href="/wanjiafu/"[^>]*><span>萬家福</span><span aria-hidden="true">→</span></a>'
     r'<a class="store-tag store-tag-link" href="/lejiakang/"[^>]*><span>樂家康</span><span aria-hidden="true">→</span></a>'
 )
 home = chip_pattern.sub(
-    '<a class="store-tag store-tag-link" href="/wanjiafu/" aria-label="查看 萬家福／樂家康 完整可兌換商品清單"><span>萬家福／樂家康</span><span aria-hidden="true">→</span></a>',
+    '<a class="store-tag store-tag-link" href="/wanjiafu/" aria-label="查看 萬家福／樂家康 2026 年可兌換商品清單"><span>萬家福／樂家康</span><span aria-hidden="true">→</span></a>',
     home,
 )
 home_path.write_text(home, encoding='utf-8')
