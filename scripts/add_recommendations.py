@@ -65,7 +65,7 @@ for item in items:
 <div class="pay{extra_class}"><strong>{extra_label}</strong><span>{'剛好折完' if extra == 0 else '補差額'}</span></div>
 <div class="body">{media}<p class="where">{e(item['store'])}</p><h3>{e(item['title'])}</h3><ul>{lines}</ul>
 <p class="sum">可折額度 {int(item['allowance'])} 元，商品總額 {int(item['total'])} 元</p>
-<a data-recommendation-link href="{e(item['link'])}">{e(item['linkLabel'])}</a></div>
+<a data-recommendation-link href="{e(item['link'])}">{e(item['linkLabel'])}<span aria-hidden="true"> →</span></a></div>
 </article>'''
     )
 

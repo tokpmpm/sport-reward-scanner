@@ -26,7 +26,7 @@ def visible(text):
 
 home = read('index.html')
 home_text = visible(home)
-for phrase in (CAMPAIGN['nextTitle'], CAMPAIGN['listNote'], CAMPAIGN['rewardSummary'], CAMPAIGN['nextLinkLabel'], DEADLINE, CAMPAIGN['couponReminder']):
+for phrase in (CAMPAIGN['nextTitle'], CAMPAIGN['listNote'], CAMPAIGN['rewardSummary'], CAMPAIGN['nextLinkLabel'], DEADLINE, CAMPAIGN['couponShort'], CAMPAIGN['couponReminder']):
     check(phrase in home_text, f'首頁缺少：{phrase}')
 check('萬家福／樂家康的 2026 年可兌換清單' in home_text, '首頁通路合併文字沒有套用')
 check(f'href="{CAMPAIGN["nextPath"]}"' in home, '首頁沒有 2027 頁連結')
@@ -50,6 +50,7 @@ for rel in [f'{s}/index.html' for s in stores] + [f'product/{p}/index.html' for 
     text = visible(read(rel))
     check(DEADLINE in text, f'{rel} 缺少加碼券期限')
     check(CAMPAIGN['couponReminder'] in text, f'{rel} 缺少加碼券使用提醒')
+    check(CAMPAIGN['couponShort'] in text, f'{rel} 缺少簡訊驗證短提醒')
     check(CAMPAIGN['nextListStatus'] in text, f'{rel} 缺少 2027 清單狀態')
 for s in stores:
     title = re.search(r'<title>(.*?)</title>', read(f'{s}/index.html')).group(1)
@@ -103,6 +104,8 @@ check('"phases"' not in read('assets/data.js'), '前端資料帶到其他狀態�
 
 # 放大字體：不可擋住使用者的縮放，文字不可被截掉。
 css = re.sub(r'(?s)/\*.*?\*/', '', read('assets/sport.css'))
+check(css.count('.even body>*{max-height:9999999px}') == 1, 'sport.css 缺少舊版安卓 Chrome 的放大設定')
+css = css.replace('.even body>*{max-height:9999999px}', '')
 for banned in ('text-size-adjust', 'text-overflow', 'line-clamp', 'max-height'):
     check(banned not in css, f'sport.css 不可使用 {banned}')
 check(not re.search(r'font-size:[\d.]+px', css), 'sport.css 的字級要用 rem')
@@ -112,7 +115,14 @@ for path in PUB.rglob('index.html'):
     check('user-scalable' not in text and 'maximum-scale' not in text, f'{path.relative_to(PUB)} 擋住了縮放')
     if path.parent.name != 'lejiakang':
         check('id="fit"' in text and 'name="text-scale" content="scale"' in text, f'{path.relative_to(PUB)} 缺少放大字體的設定')
-        check('if(!/Android/.test(navigator.userAgent))return;' in text and 'if(z>1.02)' in text, f'{path.relative_to(PUB)} 只能在安卓、且使用者已放大時改 html 字級')
+        check('if(!/Android/.test(navigator.userAgent))return;' in text and 'if(!(z>1.02))z=1' in text, f'{path.relative_to(PUB)} 只能在安卓、且使用者已放大時改 html 字級')
+# 流量統計用連結文字當參數，改了文字就接不上原本的數據。
+links = re.findall(r'<a data-recommendation-link href="[^"]*">(.*?)</a>', home)
+picks = json.loads((ROOT / 'data/recommendations.json').read_text(encoding='utf-8'))['items']
+check(sorted(visible(x) for x in links) == sorted(f'{x["linkLabel"]} →' for x in picks), '推薦連結的文字和流量統計用的名稱不一致')
+for p in products:
+    texts = re.findall(r'<a href="https://500\.gov\.tw/registrant/intro[^"]*"[^>]*>(.*?)</a>', read(f'product/{p}/index.html'))
+    check(len(texts) == len(stores) and set(texts) == {'運動部官方清單 ↗'}, f'product/{p} 的官方清單連結文字不一致')
 # 頁內跳轉不可算成點通路。
 check("if(href.startsWith('#'))return;" in read('assets/analytics.js'), '頁內跳轉會誤送 store_click')
 

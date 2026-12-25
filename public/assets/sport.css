@@ -6,7 +6,8 @@
      .fit-1（9 字）才放搜尋框裡的放大鏡，讓提示字不被切掉。這些標記
      由每頁 <body> 開頭的小段程式量字寬後加上。手機的文字縮放不一定會觸發 media query，所以不用螢幕寬度判斷。
    - 樣式表不可設定 html 的 font-size，也不可鎖住文字縮放，否則會擋掉使用者的字體設定。
-     例外是每頁開頭的 even()：它只在舊版安卓 Chrome 把使用者的倍率原樣換成 html 字級，讓全頁一致放大。 */
+     例外是每頁開頭的 even()：它只在舊版安卓 Chrome 把使用者的倍率原樣換成 html 字級，讓全頁一致放大。
+     這時要用 .even 讓瀏覽器不再另外放大長段落；數值大到不會真的限制高度。 */
 :root{
   --ink:#15241b;      /* 主文字、2027 訊息底色 */
   --ink-2:#3f4c43;    /* 次要文字 */
@@ -44,6 +45,7 @@ small{font-size:1rem}
 .skip{position:absolute;left:-999px}
 /* 量字寬用，看不見 */
 #fit{position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;font-size:1.125rem}
+.even body>*{max-height:9999999px}
 .skip:focus{left:.5rem;top:.5rem;background:#fff;padding:.7rem;z-index:9}
 svg{flex:none}
 
@@ -211,6 +213,9 @@ mark{background:var(--ball);color:inherit;padding:0 1px}
 .src{font-size:1rem;color:var(--ink-2);margin-top:.5rem}
 .src-list{display:flex;flex-wrap:wrap;gap:0 1.5rem}
 .src a,.src-list a{font-size:1.125rem;display:inline-flex;min-height:3rem;align-items:center}
+
+/* 掃碼結果出來前，先不顯示下方內容，避免結果出現時整段往下跳 */
+.wait .expire,.wait~.foot{visibility:hidden}
 
 /* 掃條碼 */
 .camera-shell{--cam:max(46vh,220px);position:relative;max-width:45rem;margin-top:1.2rem;border-radius:var(--r);overflow:hidden;background:var(--ink)}

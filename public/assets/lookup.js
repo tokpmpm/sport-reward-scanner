@@ -1,5 +1,6 @@
 (function(){
   const data=window.SPORT_DATA,official=window.SPORT_OFFICIAL,barcodeDb=window.SPORT_BARCODES;
+  document.querySelector('.wait')?.classList.remove('wait');
   if(!data)return;
   const params=new URLSearchParams(location.search);
   const barcode=(params.get('barcode')||'').replace(/\D/g,'');
