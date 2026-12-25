@@ -5,7 +5,7 @@ const code=page.match(/<span id="fit"[^>]*>[^<]*<\/span><script>([\s\S]*?)<\/scr
 
 // short、long：瀏覽器把短字、長段落各放大幾倍。
 function run({ua='Android',short=1,long=1,fail=false}){
-  const state={short,long,fail,writes:0,left:0,visible:null};
+  const state={short,long,fail,writes:0,left:0,visible:null,ready:null,resized:null};
   const classes=new Set();
   const style={};let size='';
   Object.defineProperty(style,'fontSize',{get:()=>size,set:v=>{size=v;state.writes++}});
@@ -15,10 +15,12 @@ function run({ua='Android',short=1,long=1,fail=false}){
   const document={
     documentElement:html,hidden:false,body:{appendChild(){state.left++}},createElement:node,
     getElementById:id=>id==='fit'?{getBoundingClientRect:()=>({width:5*18*scale()*state.short})}:null,
-    createRange(){let n;return {setStart(t){n=t.length},setEnd(){},getBoundingClientRect(){if(state.fail)throw Error('量測失敗');return {width:80*(n<20?state.short:state.long)}}}},
-    addEventListener(type,fn){if(type==='visibilitychange')state.visible=fn}
+    createRange(){if(state.fail)throw Error('量測失敗');return {setStart(){},setEnd(){},getBoundingClientRect(){return {width:80*state.long}}}},
+    addEventListener(type,fn){if(type==='visibilitychange')state.visible=fn;if(type==='DOMContentLoaded')state.ready=fn},
+    querySelector:s=>s
   };
-  vm.runInNewContext(code,{document,navigator:{userAgent:ua},window:{},addEventListener(){}});
+  function Observer(fn){this.observe=el=>{if(el==='.foot')state.resized=fn}}
+  vm.runInNewContext(code,{document,navigator:{userAgent:ua},window:{ResizeObserver:Observer},ResizeObserver:Observer,addEventListener(){}});
   return {state,classes,back(){state.writes=0;state.visible()},size:()=>size};
 }
 
@@ -37,6 +39,10 @@ assert.strictEqual(t.size(),'130%','倍率變了要重算');
 t.state.long=1;t.back();
 assert.strictEqual(t.size(),'','改回預設字級要還原');
 assert(!t.classes.has('even'));
+t=run({});t.state.ready();t.state.long=1.3;t.state.resized();
+assert.strictEqual(t.size(),'130%','倍率晚一點才生效時要補上');
+t.state.writes=0;t.state.resized();
+assert.strictEqual(t.state.writes,0,'補上之後不可一直重設');
 t=run({short:1,long:2,ua:'iPhone'});
 assert.strictEqual(t.size(),'','安卓以外不可改字級');
 t=run({long:2,fail:true});

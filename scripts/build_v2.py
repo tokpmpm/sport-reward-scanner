@@ -57,26 +57,28 @@ SCAN_LINK=f'<a class="scan" href="/scan/">{I_BAR}<span>掃條碼</span></a>'
 # 量一行放得下幾個字，決定並排或上下排（.fit-2、.fit-3）。放在 <body> 開頭，畫面出現前就決定好。
 # 較舊的安卓 Chrome 遇到系統字級放大時只放大長段落，按鈕和通路卡維持原大小。
 # even() 處理這件事：先量出瀏覽器放大長段落的倍率，再改由 html 的字級統一放大（整站用 rem）。
-# 短字本來就大於 1 倍，代表瀏覽器已經自行放大全部文字（App 內的 WebView），就不動作，否則會放大兩次。
+# 短字（#fit，5 個 18px 的字）本來就大於 1 倍，代表瀏覽器已經自行放大全部文字（App 內的 WebView），就不動作，否則會放大兩次。
 # 不用 text-size-adjust:100%：安卓 Chrome 113 的長段落設了之後仍會再放大，所以改用 .even 的 max-height 讓它停手。
+# 短字要用獨立定位的 #fit，放在內文裡會和其他文字併在一起被放大。
 # 量測用的段落放在頁尾，量完一定移除；倍率沒變就不碰樣式，切換 App 回來才不會跳位。
+# 瀏覽器剛啟動時，倍率可能在整頁載入後才生效，所以監看頁尾的長段落，它的大小變了就重新量。
 FIT='''<span id="fit" aria-hidden="true">一二三四五</span><script>(function(){
 var h=document.documentElement,e=document.getElementById("fit"),now=1,w;
-function measure(p,n){
-p.textContent=Array(n+1).join("字");var r=document.createRange();
-r.setStart(p.firstChild,0);r.setEnd(p.firstChild,5);return r.getBoundingClientRect().width/80}
 function even(){
 if(!/Android/.test(navigator.userAgent))return;
-var p=document.createElement("p"),z=now;
+var p=document.createElement("p"),r,z=now;
 p.style.cssText="font:16px/1.5 sans-serif;visibility:hidden;max-height:none";
-try{document.body.appendChild(p);z=measure(p,5)>1.02?1:measure(p,300);if(!(z>1.02))z=1}
+p.textContent=Array(301).join("字");
+try{document.body.appendChild(p);r=document.createRange();r.setStart(p.firstChild,0);r.setEnd(p.firstChild,5);
+z=e.getBoundingClientRect().width/90/now>1.02?1:r.getBoundingClientRect().width/80;if(!(z>1.02))z=1}
 catch(x){z=now}finally{p.remove()}
 if(Math.abs(z-now)<.02)return;now=z;
 h.style.fontSize=z>1?z*100+"%":"";h.classList.toggle("even",z>1)}
 function f(){var n=h.clientWidth/(e.getBoundingClientRect().width/5),t=document.getElementById("toc");
 h.classList.toggle("fit-1",n>=9);h.classList.toggle("fit-2",n>=19);h.classList.toggle("fit-3",n>=44);if(t&&w!==n>=44){w=n>=44;t.open=w}}
 even();f();document.addEventListener("visibilitychange",function(){if(!document.hidden)even()});
-addEventListener("resize",f);document.addEventListener("DOMContentLoaded",f);if(window.ResizeObserver)new ResizeObserver(f).observe(e)})()</script>'''
+addEventListener("resize",f);document.addEventListener("DOMContentLoaded",function(){f();if(window.ResizeObserver)new ResizeObserver(even).observe(document.querySelector(".foot"))});
+if(window.ResizeObserver)new ResizeObserver(f).observe(e)})()</script>'''
 
 def header():
     return (FIT+'<a class="skip" href="#main">跳到主要內容</a><header class="bar"><div class="wrap">'
