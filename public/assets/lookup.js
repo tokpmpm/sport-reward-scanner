@@ -5,7 +5,8 @@
   const barcode=(params.get('barcode')||'').replace(/\D/g,'');
   const root=document.querySelector('[data-lookup-root]');
   const stores=data.stores;
-  const statusText={exact:['✓','可兌換','官方清單有相符品項','yes'],category:['✓','可兌換（依官方品類）','符合官方開放類別','category'],unknown:['?','尚未確認','目前沒有足夠資料確認，不代表不能兌換','unknown']};
+  const campaign=data.campaign;
+  const statusText={exact:['✓',campaign.eligibleLabel,'2026 年官方清單有相符品項','yes'],category:['✓',campaign.eligibleCategoryLabel,'符合 2026 年官方開放類別','category'],unknown:['?','尚未確認','目前沒有足夠資料確認，不代表 2026 年不能兌換','unknown']};
 
   function esc(s){return String(s).replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]))}
   function uniq(arr){return [...new Set(arr)]}
@@ -97,12 +98,12 @@
   }
   function renderResolved(name,category,code,resolved){
     const eligible=Object.values(resolved).filter(s=>s.status==='exact'||s.status==='category').length;
-    root.innerHTML=`<div class="receipt"><div class="receipt-top"><div><span class="stamp">${eligible?'找到可兌換資訊 ✓':'已辨識商品'}</span><h1>${esc(name)}</h1><div class="receipt-meta">${esc(category||'商品')}${code?' · '+esc(code):''}</div></div><b>${eligible} 個通路可確認</b></div><div class="store-results">${storeRows(resolved)}</div></div><div class="disclaimer"><strong>提醒</strong><br>門市供應與實際結帳結果仍以官方公告與現場 POS 為準。</div>`;
+    root.innerHTML=`<div class="receipt"><div class="receipt-top"><div><span class="stamp">${eligible?'找到 2026 年可兌換資訊 ✓':'已辨識商品'}</span><h1>${esc(name)}</h1><div class="receipt-meta">${esc(category||'商品')}${code?' · '+esc(code):''}</div></div><b>${eligible} 個通路可確認</b></div><div class="store-results">${storeRows(resolved)}</div></div><div class="disclaimer"><strong>提醒</strong><br>門市供應與實際結帳結果仍以官方公告與現場 POS 為準。</div>`;
   }
   function renderProduct(p){renderResolved(p.name,p.category,p.barcode,p.stores||{})}
   function renderBarcodeRecord(record){renderResolved(record.name,record.category,barcode,resolveRecord(record))}
   function renderUnknown(){
-    root.innerHTML=`<div class="receipt"><div class="receipt-top"><div><span class="stamp" style="background:#dad8cf">目前找不到</span><h1>這個條碼還沒有商品資料</h1><div class="receipt-meta">${esc(barcode||'未提供條碼')}</div></div></div><p class="lead" style="font-size:15px;margin-top:18px">這不代表不能換。可以直接用商品名稱搜尋官方清單。</p><form action="/" method="get" style="margin-top:16px"><div class="search-wrap"><input class="search-input" name="q" type="search" autocomplete="off" placeholder="輸入商品名稱，例如 原萃、舒跑、鮮乳"><button class="primary" style="margin-top:10px;width:100%">搜尋商品</button></div></form></div>`;
+    root.innerHTML=`<div class="receipt"><div class="receipt-top"><div><span class="stamp" style="background:#dad8cf">目前找不到</span><h1>這個條碼還沒有商品資料</h1><div class="receipt-meta">${esc(barcode||'未提供條碼')}</div></div></div><p class="lead" style="font-size:15px;margin-top:18px">這不代表 2026 年不能換。可以直接用商品名稱搜尋 2026 年清單。</p><form action="/" method="get" style="margin-top:16px"><div class="search-wrap"><input class="search-input" name="q" type="search" autocomplete="off" placeholder="輸入商品名稱，例如 原萃、舒跑、鮮乳"><button class="primary" style="margin-top:10px;width:100%">搜尋商品</button></div></form></div>`;
   }
 
   const codes=candidates(barcode);

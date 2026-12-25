@@ -19,7 +19,7 @@
       "total":55,
       "extra":0,
       "link":"/product/latte/",
-      "linkLabel":"查看拿鐵可兌換品項"
+      "linkLabel":"查看拿鐵 2026 年可兌換品項"
     },
     {
       "id":"hilife-chicken-breast-bonus",
@@ -32,7 +32,7 @@
       "total":60,
       "extra":0,
       "link":"/hilife/#bonus-2",
-      "linkLabel":"查看萊爾富加碼品項"
+      "linkLabel":"查看萊爾富 2026 年加碼品項"
     },
     {
       "id":"hilife-tea-eggs-7",
@@ -45,7 +45,7 @@
       "total":63,
       "extra":3,
       "link":"/product/tea-egg/",
-      "linkLabel":"查看茶葉蛋可兌換品項"
+      "linkLabel":"查看茶葉蛋 2026 年可兌換品項"
     },
     {
       "id":"prosperity-yogurt-soymilk",
@@ -58,7 +58,7 @@
       "total":59,
       "extra":9,
       "link":"/wanjiafu/",
-      "linkLabel":"查看通路可兌換類別"
+      "linkLabel":"查看通路 2026 年可兌換類別"
     },
     {
       "id":"pxmart-eggs-10",
@@ -71,7 +71,7 @@
       "total":60,
       "extra":10,
       "link":"/pxmart/",
-      "linkLabel":"查看全聯可兌換類別"
+      "linkLabel":"查看全聯 2026 年可兌換類別"
     },
     {
       "id":"prosperity-large-yogurt",
@@ -84,7 +84,7 @@
       "total":65,
       "extra":15,
       "link":"/wanjiafu/",
-      "linkLabel":"查看通路可兌換類別"
+      "linkLabel":"查看通路 2026 年可兌換類別"
     },
     {
       "id":"hilife-chaopure-milk",
@@ -99,7 +99,7 @@
       "image":"/assets/recommendations/chaopure-milk-v2.webp",
       "imageAlt":"萊爾富朝純鮮乳 936ml 特價 85 元實拍",
       "link":"/hilife/",
-      "linkLabel":"查看萊爾富完整清單"
+      "linkLabel":"查看萊爾富 2026 清單"
     }
   ]
 }
