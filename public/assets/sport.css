@@ -145,7 +145,8 @@ a.search-row:hover{background:var(--shelf)}
 .pick h3{font-size:1.1875rem;line-height:1.4}
 .pick .where,.pick .sum,.pick li{font-size:1rem;color:var(--ink-2);line-height:1.55}
 .pick .where{font-weight:700;color:var(--ink)}
-.pick a{display:inline-flex;align-items:center;min-height:3rem;font-size:1.125rem;line-height:1.5;font-weight:700;margin-bottom:-.6rem}
+.pick a{display:inline-block;min-height:3rem;padding:.65625rem 0;font-size:1.125rem;line-height:1.5;font-weight:700;margin-bottom:-.6rem}
+.pick a span{white-space:nowrap}
 .recommendation-empty{display:none;padding:1rem 0}
 .recommendation-empty.show{display:block}
 .pick figure{order:1;margin-top:.9rem}
