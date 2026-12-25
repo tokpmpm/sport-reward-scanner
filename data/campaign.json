@@ -1,13 +1,16 @@
 {
   "siteUpdatedAt": "2026-12-25",
+  "verifiedAt": "2026/12/25",
   "listYear": "2026",
   "listLabel": "2026 清單",
   "eligibleLabel": "2026 年可兌換",
   "eligibleCategoryLabel": "2026 年可兌換（依官方品類）",
   "couponDeadline": "2026 加碼券使用到 2026/12/31 24:00，逾期失效",
-  "nextListStatus": "2027 清單尚未公布",
+  "couponReminder": "用 2026 加碼券前，請先到官網『我的任務』完成簡訊驗證，才會產生條碼。每張限本人使用，要一次折抵完。",
+  "nextListStatus": "截至 {verifiedAt}，2027 清單尚未公布",
   "nextTitle": "2027 揮汗有禮 1/18 開跑",
-  "nextSummary": "每週完成一項運動任務並通過審查，可領 50 元運動幣。2027 年的合作通路和兌換清單尚未公布，下方是 2026 年清單，僅供參考。",
+  "rewardSummary": "每週完成一項運動任務並通過審查，可領 50 元運動幣，每季限量，發完為止",
+  "nextSummary": "{rewardSummary}。截至 {verifiedAt}，2027 年的合作通路和兌換清單尚未公布，下方是 2026 年清單，僅供參考。",
   "nextLinkLabel": "看 2027 怎麼參加",
   "nextPath": "/2027/"
 }

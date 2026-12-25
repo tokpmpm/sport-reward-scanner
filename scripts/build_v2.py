@@ -1,5 +1,6 @@
 import json, html, pathlib, unicodedata
 from collections import OrderedDict
+from site_text import load_campaign, load_guide
 
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 PUB=ROOT/'public'
@@ -12,7 +13,7 @@ MANIFEST=json.loads((ROOT/'data/official-catalog.json').read_text(encoding='utf-
 MANUAL=json.loads((ROOT/'data/manual-lookups.json').read_text(encoding='utf-8'))
 BARCODES=json.loads((ROOT/'data/barcodes.json').read_text(encoding='utf-8'))
 OFFICIAL={key:json.loads((ROOT/rel).read_text(encoding='utf-8')) for key,rel in MANIFEST['stores'].items()}
-CAMPAIGN=json.loads((ROOT/'data/campaign.json').read_text(encoding='utf-8'))
+CAMPAIGN=load_campaign()
 LIST_LABEL=CAMPAIGN['listLabel']
 STATUS_LINE=f"{CAMPAIGN['couponDeadline']}；{CAMPAIGN['nextListStatus']}。"
 BASE='https://sport.meshthings.com'
@@ -41,11 +42,13 @@ def home_notice():
             f'<b class="deadline-title">{e(CAMPAIGN["nextTitle"])}</b>'
             f'<p>{e(CAMPAIGN["nextSummary"])}</p>'
             f'<p>{campaign_link("secondary-button")}</p>'
-            f'<p><strong>{e(CAMPAIGN["couponDeadline"])}。</strong></p></aside>')
+            f'<p><strong>{e(CAMPAIGN["couponDeadline"])}。</strong></p>'
+            f'<p>{e(CAMPAIGN["couponReminder"])}</p></aside>')
 
 def list_notice():
     return ('<aside class="deadline-alert" role="note" aria-label="2026 清單與加碼券期限提醒">'
             f'<b class="deadline-title">{e(CAMPAIGN["couponDeadline"])}</b>'
+            f'<p>{e(CAMPAIGN["couponReminder"])}</p>'
             f'<p>{e(CAMPAIGN["nextListStatus"])}。</p>'
             f'{campaign_link("deadline-link")}</aside>')
 
@@ -176,12 +179,12 @@ seo_links=''.join(['<a href="/2027/">2027 揮汗有禮怎麼參加？</a>','<a h
 HOME_FAQS=[
     ('2026 加碼券要在什麼時候前用完？',CAMPAIGN['couponDeadline']+'。不補發、不展延，也不能折換現金或更換其他商品。'),
     ('2026 加碼券怎麼用？可以分次或轉讓嗎？','在使用期限內，先登入官網「我的任務」頁面，發送簡訊並通過驗證後，才會產生有效的 QR Code 或一維碼，再到合作店家依現場結帳流程抵用。每張加碼券限一次抵用完畢，不能分次折抵；也限本人使用，不能轉讓他人。'+CAMPAIGN['couponDeadline']+'。'),
-    ('現在還能領 2026 加碼券嗎？','不行。2026 加碼券共 300 萬份，已全數發放完畢並停止發放。2027 揮汗有禮 1/18 開跑，每週完成一項運動任務並通過審查，可領 50 元運動幣。'),
-    ('2026 延續活動的 500 元運動幣怎麼領？','12/22 已抽出，中籤者 2027/1/18 上午 10 點起領取，6/30 前要領用完畢。中籤結果和領用方式請到運動部活動官網查詢。'),
-    ('2026 年的清單，2027 年還能用嗎？','官方尚未公布，請先不要當成 2027 年清單。'),
-    ('揮汗有禮可以換什麼？','不同通路品項不同，可直接搜尋商品名稱或查看各通路的 2026 年清單；2027 清單尚未公布。實際仍以官方公告與門市 POS 為準。'),
-    ('家樂福可以用 2026 揮汗有禮加碼券嗎？','不行。2026 年官方公告的合作通路只有 7-ELEVEN、全家、萊爾富、全聯、萬家福、樂家康，家樂福不在名單內。2027 年的合作通路尚未公布。'),
-    ('運動幣和揮汗有禮有什麼不同？','「揮汗有禮」是運動部鼓勵民眾完成運動任務的活動。2026 年的獎勵是可在合作通路兌換健康商品的加碼券（部分通路公告稱為「運動幣加碼活動」）；2027 年每週完成一項運動任務並通過審查，可領 50 元運動幣。500 元運動幣則是從 2026 延續活動的金級證書得主中抽籤。本站整理的是 2026 加碼券在各通路的可兌換商品。'),
+    ('現在還能領 2026 加碼券嗎？','不行。2026 加碼券共 300 萬份，已全數發放完畢並停止發放。2027 揮汗有禮 1/18 開跑，'+CAMPAIGN['rewardSummary']+'。'),
+    ('2026 延續活動的 500 元運動幣怎麼領？','12/22 已抽出，中籤者 2027/1/18 上午 10 點起領取，6/30 前要完成領用，逾期失效。中籤結果和領用方式請到運動部活動官網查詢。'),
+    ('2026 年的清單，2027 年還能用嗎？',f'截至 {CAMPAIGN["verifiedAt"]}，官方尚未公布，請先不要當成 2027 年清單。'),
+    ('揮汗有禮可以換什麼？','不同通路品項不同，可直接搜尋商品名稱或查看各通路的 2026 年清單。'+CAMPAIGN['nextListStatus']+'。實際仍以官方公告與門市 POS 為準。'),
+    ('家樂福可以用 2026 揮汗有禮加碼券嗎？','不行。2026 年官方公告的合作通路只有 7-ELEVEN、全家、萊爾富、全聯、萬家福、樂家康，家樂福不在名單內。'+f'截至 {CAMPAIGN["verifiedAt"]}，2027 年的合作通路尚未公布。'),
+    ('運動幣和揮汗有禮有什麼不同？','「揮汗有禮」是運動部鼓勵民眾完成運動任務的活動。2026 年的獎勵是可在合作通路兌換健康商品的加碼券（部分通路公告稱為「運動幣加碼活動」）；2027 年'+CAMPAIGN['rewardSummary']+'。500 元運動幣則是從 2026 延續活動的金級證書得主中抽籤。本站整理的是 2026 加碼券在各通路的可兌換商品。'),
     ('掃條碼找不到怎麼辦？','部分商品條碼仍在補充中。掃不到不代表 2026 年不能兌換，直接搜尋商品名稱即可。'),
     ('沒有條碼的茶葉蛋、地瓜、咖啡怎麼查？','可使用上方「沒有條碼／不好掃」的快速入口。'),
     ('這是官方網站嗎？','不是。本站是非官方查詢工具，兌換仍以官方公告與門市 POS 為準。'),
@@ -198,7 +201,7 @@ home=(f'''<main class="wrap"><header class="mast"><div class="brandline"><a href
       f'''<section class="section"><div class="section-head"><div><div class="section-kicker">POPULAR SEARCHES</div><h2>大家可能在找</h2></div></div><nav class="seo-nav">{seo_links}</nav></section>'''
       f'''<section class="section" id="faq"><div class="section-head"><div><div class="section-kicker">FAQ</div><h2>常見問題</h2></div></div><div class="faq">{faq_html}</div></section>{footer()}</main>''')
 scripts='<script src="/assets/data.js"></script><script src="/assets/official-data.js"></script><script src="/assets/manual-data.js"></script><script src="/assets/search-core.js"></script><script src="/assets/app.js" defer></script>'
-(PUB/'index.html').write_text(layout('揮汗有禮可以換什麼？7-11、全家、萊爾富、全聯兌換清單｜2027 運動幣 1/18 開跑',f"{CAMPAIGN['nextTitle']}，每週完成一項運動任務並通過審查，可領 50 元運動幣。本站可搜尋 7-11、全家、萊爾富、全聯、萬家福／樂家康的 2026 年兌換清單，僅供參考。{CAMPAIGN['couponDeadline']}。",'/',home,[home_schema,faq_schema],scripts),encoding='utf-8')
+(PUB/'index.html').write_text(layout('揮汗有禮可以換什麼？2026 兌換清單：7-11、全家、萊爾富、全聯｜2027 運動幣 1/18 開跑',f"{CAMPAIGN['nextTitle']}，{CAMPAIGN['rewardSummary']}。本站可搜尋 7-11、全家、萊爾富、全聯、萬家福／樂家康的 2026 年兌換清單，僅供參考。{CAMPAIGN['couponDeadline']}。",'/',home,[home_schema,faq_schema],scripts),encoding='utf-8')
 
 scanner=f'''<main class="wrap scanner-page">{page_actions()}<header class="mast"><div class="section-kicker">BARCODE SCANNER</div><h1>對準條碼，<span class="marker">嗶一下</span></h1><p class="lead">可掃常見 8、12、13 碼商品條碼，查詢 2026 年清單。掃不到時也能直接搜尋商品名稱。</p></header>{list_notice()}<div class="camera-shell"><video muted playsinline></video><div class="camera-frame"><span></span></div><div class="camera-status" data-camera-status>正在啟動相機…</div></div><div class="manual"><b>也可以手動輸入條碼</b><form data-manual-form><input data-manual-input inputmode="numeric" maxlength="13" placeholder="輸入 8、12 或 13 碼"><button>查詢</button></form><p class="error" data-manual-error></p></div><div class="disclaimer"><strong>掃不到也沒關係</strong><br>部分商品條碼仍在補充中，找不到時可直接改用商品名稱搜尋。</div>{footer()}</main>'''
 (PUB/'scan/index.html').write_text(layout('揮汗有禮掃條碼查商品｜2026 兌換商品掃描器','用手機相機掃常見商品條碼，查詢揮汗有禮六大合作通路的 2026 年兌換清單。'+STATUS_LINE,'/scan/',scanner,None,'<script src="https://unpkg.com/@zxing/browser@0.2.1"></script><script src="/assets/scanner.js" defer></script>'),encoding='utf-8')
@@ -242,14 +245,14 @@ for key,meta in CAT['stores'].items():
     else: summary=f"2026 年官方清單共 {store['officialTotal']} 項列示；同分類的同名商品在畫面上只顯示一次。"; count=f"{store['officialTotal']} 項官方列示"; body_catalog=render_fixed(store)
     title=f'揮汗有禮 {meta["name"]} 可換什麼？{LIST_LABEL}（依官方清單整理）＋掃碼'; desc=f'揮汗有禮 {meta["name"]} {LIST_LABEL}，依官方清單整理的可兌換商品／類別。{STATUS_LINE}'
     if key=='family':
-        title=f"揮汗有禮全家可以換什麼？{LIST_LABEL}：Let's Café、厚奶拿鐵、FMC"
-        desc=f"揮汗有禮全家{LIST_LABEL}共 {store['officialTotal']} 項：Let's Café 美式／拿鐵／厚奶拿鐵、Let's Tea、FMC 無糖茶與天然水、茶葉蛋、地瓜、雞胸肉餐盒等，依官方清單整理。{STATUS_LINE}"
+        title=f"揮汗有禮全家可以換什麼？ {LIST_LABEL}：Let's Café、厚奶拿鐵、FMC"
+        desc=f"揮汗有禮全家 {LIST_LABEL}共 {store['officialTotal']} 項：Let's Café 美式／拿鐵／厚奶拿鐵、Let's Tea、FMC 無糖茶與天然水、茶葉蛋、地瓜、雞胸肉餐盒等，依官方清單整理。{STATUS_LINE}"
     elif key=='pxmart':
-        title=f"揮汗有禮全聯可以換什麼？{LIST_LABEL}：{store['officialCategoryCount']} 類＋商品例子"
-        desc=f"揮汗有禮全聯{LIST_LABEL}共 {store['officialCategoryCount']} 類：鮮乳、豆漿、洗選蛋、無糖優酪乳、希臘優格、燕麥片、成人奶粉、雞精、維他命、堅果等，依官方清單整理並附商品例子。{STATUS_LINE}"
+        title=f"揮汗有禮全聯可以換什麼？ {LIST_LABEL}：{store['officialCategoryCount']} 類＋商品例子"
+        desc=f"揮汗有禮全聯 {LIST_LABEL}共 {store['officialCategoryCount']} 類：鮮乳、豆漿、洗選蛋、無糖優酪乳、希臘優格、燕麥片、成人奶粉、雞精、維他命、堅果等，依官方清單整理並附商品例子。{STATUS_LINE}"
     elif key=='hilife':
-        title=f"揮汗有禮萊爾富可以換什麼？{LIST_LABEL}：{store['officialTotal']} 項＋加碼 {store['bonusTotal']} 項"
-        desc=f"揮汗有禮萊爾富{LIST_LABEL}共 {store['officialTotal']} 項，另有加碼 {store['bonusTotal']} 項：咖啡、果昔、鮮乳、豆漿、礦泉水、果蔬汁、雞胸肉、茶葉蛋等，依官方清單整理。{STATUS_LINE}"
+        title=f"揮汗有禮萊爾富可以換什麼？ {LIST_LABEL}：{store['officialTotal']} 項＋加碼 {store['bonusTotal']} 項"
+        desc=f"揮汗有禮萊爾富 {LIST_LABEL}共 {store['officialTotal']} 項，另有加碼 {store['bonusTotal']} 項：咖啡、果昔、鮮乳、豆漿、礦泉水、果蔬汁、雞胸肉、茶葉蛋等，依官方清單整理。{STATUS_LINE}"
     page=f'''<main class="wrap store-page">{page_actions('<a class="secondary-button" href="/scan/">▥ 掃商品條碼</a>')}<header class="mast"><div class="section-kicker">揮汗有禮可換什麼？</div><h1>{e(meta['name'])}<br><span class="marker">{LIST_LABEL}</span></h1><p class="lead">{e(summary)}</p><div class="catalog-summary"><strong>{e(count)}</strong></div></header>{list_notice()}{body_catalog}<div class="source-note catalog-source">資料來源：<a class="source" href="{e(store['source'])}" target="_blank" rel="noreferrer">運動部官方清單 ↗</a></div>{footer()}</main>'''
     (d/'index.html').write_text(layout(title,desc,f'/{meta["slug"]}/',page,{"@context":"https://schema.org","@type":"WebPage","name":title,"url":f'{BASE}/{meta["slug"]}/'}),encoding='utf-8')
 
@@ -258,7 +261,7 @@ def rows(items):
     return '<div class="mini-table">'+''.join(f'<div class="mini-row"><div><b>{e(a)}</b><br><small>{e(b)}</small></div><b>{e(c)}</b></div>' for a,b,c in items)+'</div>'
 def notes(*items): return '<div class="qa-notes">'+''.join(f'<p>{x}</p>' for x in items)+'</div>'
 def guide_section(title,content): return f'<section class="section"><div class="section-head"><h2>{e(title)}</h2></div>{content}</section>'
-GUIDE=json.loads((ROOT/'data/guide-2027.json').read_text(encoding='utf-8'))
+GUIDE=load_guide()
 guide_html=''.join(guide_section(s['title'],(rows(s['rows']) if s.get('rows') else '')+(notes(*[e(x) for x in s['notes']]) if s.get('notes') else '')) for s in GUIDE['sections'])
 guide_sources=''.join(f'<a href="{e(x["url"])}" target="_blank" rel="noreferrer">{e(x["label"])} ↗</a>' for x in GUIDE['sources'])
 guide_source_links='、'.join(f'<a class="source" href="{e(x["url"])}" target="_blank" rel="noreferrer">{e(x["label"])} ↗</a>' for x in GUIDE['sources'])
