@@ -1,6 +1,6 @@
 """檢查建置後的文字：期限、清單年份、2027 頁與常見問題結構化資料。"""
 import html, json, pathlib, re
-from site_text import load_campaign, load_guide
+from site_text import PHASE_FIELDS, load_campaign, load_guide, resolve_campaign
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PUB = ROOT / 'public'
@@ -26,7 +26,7 @@ def visible(text):
 
 home = read('index.html')
 home_text = visible(home)
-for phrase in (CAMPAIGN['nextTitle'], CAMPAIGN['nextSummary'], CAMPAIGN['nextLinkLabel'], DEADLINE, CAMPAIGN['couponReminder']):
+for phrase in (CAMPAIGN['nextTitle'], CAMPAIGN['listNote'], CAMPAIGN['rewardSummary'], CAMPAIGN['nextLinkLabel'], DEADLINE, CAMPAIGN['couponReminder']):
     check(phrase in home_text, f'首頁缺少：{phrase}')
 check('萬家福／樂家康的 2026 年可兌換清單' in home_text, '首頁通路合併文字沒有套用')
 check(f'href="{CAMPAIGN["nextPath"]}"' in home, '首頁沒有 2027 頁連結')
@@ -68,6 +68,53 @@ check(-1 not in positions and positions == sorted(positions), '2027 頁段落缺
 for source in GUIDE['sources']:
     check(html.escape(source['url']) in guide, f'2027 頁缺少來源：{source["label"]}')
 check('/2027/</loc>' in read('sitemap.xml'), 'sitemap 缺少 2027 頁')
+
+# 通路卡的數字要和通路頁一致，也要對得到官方清單。
+official = {s: json.loads((ROOT / f'data/official/{k}.json').read_text(encoding='utf-8')) for s, k in zip(stores, ('seven', 'family', 'hilife', 'pxmart', 'wanjiafu'))}
+cards = dict(re.findall(r'<a class="store" href="/([^/"]+)/"><b>.*?</b><span>([^<]+)</span>', home))
+check(list(cards) == stores, '首頁通路卡缺漏或順序不符')
+for s in stores:
+    page, store = read(f'{s}/index.html'), official[s]
+    check(f'<strong>{cards.get(s)}</strong>' in page, f'{s} 通路卡和通路頁的數字不一致')
+    total = store.get('officialTotal', store.get('officialCategoryCount'))
+    check(str(total) in cards.get(s, ''), f'{s} 通路卡的數字對不到官方清單')
+    for prefix, cats in (('cat', store['categories']), ('bonus', store.get('bonusCategories', []))):
+        for i, cat in enumerate(cats, 1):
+            block = re.search(rf'id="{prefix}-{i}".*?</(?:details|article)>', page, re.S)
+            shown_items = [html.unescape(x) for x in re.findall(r'<li>(.*?)</li>', block.group(0))] if block else []
+            check(block and html.escape(cat['name']) in block.group(0) and shown_items == list(dict.fromkeys(cat.get('items', []))), f'{s} 的 {prefix}-{i} 品項不符')
+
+# 活動狀態：沒有核准文字或文字不齊就要建置失敗；其他狀態的文字不可流到前端。
+raw = json.loads((ROOT / 'data/campaign.json').read_text(encoding='utf-8'))
+approved = raw['phases'][raw['phase']]
+for label, broken in (
+    ('沒有核准文字的狀態', {**raw, 'phase': 'no-such-phase'}),
+    ('空白的狀態', {**raw, 'phase': 'x', 'phases': {'x': {}}}),
+    ('缺欄位的狀態', {**raw, 'phase': 'x', 'phases': {'x': {k: approved[k] for k in PHASE_FIELDS[1:]}}}),
+):
+    try:
+        resolve_campaign(broken)
+        check(False, f'{label}沒有讓建置失敗')
+    except SystemExit:
+        pass
+switched = resolve_campaign({**raw, 'phase': 'x', 'phases': {**raw['phases'], 'x': {**approved, 'nextTitle': '測試標題'}}})
+check(switched['nextTitle'] == '測試標題' and 'phases' not in switched, '只改 phase 沒有切換文字')
+check('"phases"' not in read('assets/data.js'), '前端資料帶到其他狀態的文字')
+
+# 放大字體：不可擋住使用者的縮放，文字不可被截掉。
+css = re.sub(r'(?s)/\*.*?\*/', '', read('assets/sport.css'))
+for banned in ('text-size-adjust', 'text-overflow', 'line-clamp', 'max-height'):
+    check(banned not in css, f'sport.css 不可使用 {banned}')
+check(not re.search(r'font-size:[\d.]+px', css), 'sport.css 的字級要用 rem')
+check(min(float(x) for x in re.findall(r'font-size:([\d.]+)rem', css)) >= 1, 'sport.css 有小於 1rem 的字級')
+for path in PUB.rglob('index.html'):
+    text = path.read_text(encoding='utf-8')
+    check('user-scalable' not in text and 'maximum-scale' not in text, f'{path.relative_to(PUB)} 擋住了縮放')
+    if path.parent.name != 'lejiakang':
+        check('id="fit"' in text and 'name="text-scale" content="scale"' in text, f'{path.relative_to(PUB)} 缺少放大字體的設定')
+        check('if(!/Android/.test(navigator.userAgent))return;' in text and 'if(z>1.02)' in text, f'{path.relative_to(PUB)} 只能在安卓、且使用者已放大時改 html 字級')
+# 頁內跳轉不可算成點通路。
+check("if(href.startsWith('#'))return;" in read('assets/analytics.js'), '頁內跳轉會誤送 store_click')
 
 data = json.loads(read('assets/data.js')[len('window.SPORT_DATA='):-1])
 check(data.get('campaign') == CAMPAIGN, '掃碼結果使用的活動文字和 campaign.json 不一致')

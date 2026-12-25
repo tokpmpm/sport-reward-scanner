@@ -3,10 +3,13 @@
   if(!data)return;
   const params=new URLSearchParams(location.search);
   const barcode=(params.get('barcode')||'').replace(/\D/g,'');
-  const root=document.querySelector('[data-lookup-root]');
+  const root=document.querySelector('[data-lookup-root]'),detail=document.querySelector('[data-lookup-detail]');
   const stores=data.stores;
   const campaign=data.campaign;
-  const statusText={exact:['✓',campaign.eligibleLabel,'2026 年官方清單有相符品項','yes'],category:['✓',campaign.eligibleCategoryLabel,'符合 2026 年官方開放類別','category'],unknown:['?','尚未確認','目前沒有足夠資料確認，不代表 2026 年不能兌換','unknown']};
+  const statusText={exact:[campaign.eligibleLabel,'2026 年官方清單有相符品項'],category:[campaign.eligibleCategoryLabel,'符合 2026 年官方開放類別'],unknown:['尚未確認','目前沒有足夠資料確認，不代表 2026 年不能兌換']};
+  const svg=path=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+  const yes=svg('<path d="m4 12.5 5 5L20 6.5"/>');
+  const again=`<p class="more-scan"><a class="scan inline" href="/scan/">${svg('<path d="M4 5v14M8 5v14M12 5v14M15 5v14M20 5v14"/>')}再掃一個</a></p>`;
 
   function esc(s){return String(s).replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]))}
   function uniq(arr){return [...new Set(arr)]}
@@ -89,21 +92,28 @@
     });
     return out;
   }
-  function storeRows(resolved){
-    return Object.entries(stores).map(([k,s])=>{
-      const rec=resolved[k]||{status:'unknown',items:[]};const st=statusText[rec.status]||statusText.unknown;
-      const chips=rec.items?.length?`<div class="item-list">${uniq(rec.items).map(i=>`<span class="item-chip">${esc(i)}</span>`).join('')}</div>`:'';
-      return `<div class="store-result"><span class="status ${st[3]}">${st[0]}</span><div class="store-answer"><div class="store-heading"><h3>${esc(s.name)}</h3><span class="status-label">${st[1]}</span></div><small>${st[2]}</small>${chips}<div class="source-note">資料來源：<a class="source" href="${esc(s.source)}" target="_blank" rel="noreferrer">運動部官方清單 ↗</a></div></div></div>`;
-    }).join('');
-  }
   function renderResolved(name,category,code,resolved){
-    const eligible=Object.values(resolved).filter(s=>s.status==='exact'||s.status==='category').length;
-    root.innerHTML=`<div class="receipt"><div class="receipt-top"><div><span class="stamp">${eligible?'找到 2026 年可兌換資訊 ✓':'已辨識商品'}</span><h1>${esc(name)}</h1><div class="receipt-meta">${esc(category||'商品')}${code?' · '+esc(code):''}</div></div><b>${eligible} 個通路可確認</b></div><div class="store-results">${storeRows(resolved)}</div></div><div class="disclaimer"><strong>提醒</strong><br>門市供應與實際結帳結果仍以官方公告與現場 POS 為準。</div>`;
+    // 只算畫面上列出的通路，數字才會和下面的列數一致。
+    const rows=Object.entries(stores).map(([key,store])=>{
+      const rec=resolved[key]||{status:'unknown',items:[]};
+      return {key,store,rec,known:rec.status==='exact'||rec.status==='category'};
+    });
+    const known=rows.filter(r=>r.known);
+    const answers=rows.map(r=>{
+      const label=`<b>${esc(r.store.name)}</b><em><span class="status-label">${(statusText[r.rec.status]||statusText.unknown)[0]}</span></em>`;
+      return r.known?`<li><a href="#${r.key}">${yes}${label}</a></li>`:`<li><div class="maybe"><span class="ask" aria-hidden="true">?</span>${label}</div></li>`;
+    }).join('');
+    const note=known.length<rows.length?`<p class="fine">「尚未確認」是${statusText.unknown[1]}。</p>`:'';
+    root.innerHTML=`<p class="kicker">${known.length?'找到 2026 年可兌換資訊':'已辨識商品'}</p><h1>${esc(name)}</h1><p class="lead">${esc(category||'商品')}${code?' · '+esc(code):''}，<span class="nb">${known.length} 個通路可確認</span></p><ul class="answers">${answers}</ul>${note}${again}`;
+    detail.innerHTML=known.map(r=>{
+      const items=uniq(r.rec.items||[]).map(i=>`<li>${esc(i)}</li>`).join('');
+      return `<section class="st" id="${r.key}"><div class="st-h"><h2>${esc(r.store.name)}</h2><p>${statusText[r.rec.status][1]}</p></div><ol class="items">${items}</ol><p class="src">資料來源：<a href="${esc(r.store.source)}" target="_blank" rel="noreferrer">運動部官方清單 ↗</a></p></section>`;
+    }).join('')+'<p class="note tail"><strong>提醒</strong><br>門市供應與實際結帳結果仍以官方公告與現場 POS 為準。</p>';
   }
   function renderProduct(p){renderResolved(p.name,p.category,p.barcode,p.stores||{})}
   function renderBarcodeRecord(record){renderResolved(record.name,record.category,barcode,resolveRecord(record))}
   function renderUnknown(){
-    root.innerHTML=`<div class="receipt"><div class="receipt-top"><div><span class="stamp" style="background:#dad8cf">目前找不到</span><h1>這個條碼還沒有商品資料</h1><div class="receipt-meta">${esc(barcode||'未提供條碼')}</div></div></div><p class="lead" style="font-size:15px;margin-top:18px">這不代表 2026 年不能換。可以直接用商品名稱搜尋 2026 年清單。</p><form action="/" method="get" style="margin-top:16px"><div class="search-wrap"><input class="search-input" name="q" type="search" autocomplete="off" placeholder="輸入商品名稱，例如 原萃、舒跑、鮮乳"><button class="primary" style="margin-top:10px;width:100%">搜尋商品</button></div></form></div>`;
+    root.innerHTML=`<p class="kicker">目前找不到</p><h1>這個條碼還沒有商品資料</h1><p class="lead">${esc(barcode||'未提供條碼')}</p><p class="lead">這不代表 2026 年不能換。可以直接用商品名稱搜尋 2026 年清單。</p><label class="find-label" for="q">搜尋商品</label><form class="find" action="/" method="get" role="search"><input id="q" name="q" type="search" autocomplete="off" placeholder="例如：拿鐵"><button class="scan">搜尋商品</button></form>${again}`;
   }
 
   const codes=candidates(barcode);
