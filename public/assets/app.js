@@ -1,6 +1,7 @@
 (function(){
   const data=window.SPORT_DATA,official=window.SPORT_OFFICIAL,manual=window.SPORT_MANUAL,engine=window.SPORT_SEARCH;
-  if(!data||!engine)return;
+  // 缺任何一份資料就不提供搜尋，避免只給部分結果；頁面會顯示說明。
+  if(!data||!official||!manual||!engine)return;
   const index=engine.buildIndex(data,official,manual);
   const esc=s=>String(s).replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));
   const FIRST=6;
@@ -31,4 +32,5 @@
     const input=document.querySelector('[data-product-search]');
     if(input){input.value=initial;render(input,false);setTimeout(()=>document.querySelector('#search')?.scrollIntoView({block:'start'}),50)}
   }
+  window.SPORT_SEARCH_READY=true;
 })();

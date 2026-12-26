@@ -274,10 +274,13 @@ faq_schema={"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@t
 faq_html=''.join(f'<details{" open" if i==0 else ""}><summary>{e(q)}</summary><p>{e(a)}</p></details>' for i,(q,a) in enumerate(HOME_FAQS))
 home_schema={"@context":"https://schema.org","@type":"WebApplication","name":"揮汗有禮商品查詢","url":BASE+'/',"applicationCategory":"UtilitiesApplication","operatingSystem":"Any"}
 
+# app.js 只有在搜尋資料都齊全時才設定 SPORT_SEARCH_READY。沒設定就顯示說明並停用輸入框，避免沒反應，也避免統計程式送出 0 筆。
+SEARCH_OFF_TEXT='搜尋暫時無法使用，請直接點下面的通路看清單。'
+SEARCH_OFF=f'''<p class="off" data-search-off role="alert" hidden>{SEARCH_OFF_TEXT}</p><noscript><p class="off">{SEARCH_OFF_TEXT}</p></noscript><script>document.addEventListener("DOMContentLoaded",function(){{if(window.SPORT_SEARCH_READY)return;document.querySelector("[data-search-off]").hidden=false;document.querySelector("[data-product-search]").disabled=true}})</script>'''
 home=f'''{home_notice()}<main id="main"><div class="hero" id="search"><div class="wrap"><h1><span class="nb">揮汗有禮，</span><span class="nb">搜商品</span><br><span class="nb">就知道</span><span class="nb">能不能換</span></h1>
-<label class="find-label" for="q">搜尋商品</label><div class="find" role="search"><input id="q" data-product-search type="search" autocomplete="off" placeholder="例如：拿鐵">{SCAN_LINK}<div class="results" data-search-results></div></div><p class="sr" role="status" data-search-status></p>
+<label class="find-label" for="q">搜尋商品</label><div class="find" role="search"><input id="q" data-product-search type="search" autocomplete="off" placeholder="例如：拿鐵">{SCAN_LINK}<div class="results" data-search-results></div></div>{SEARCH_OFF}<p class="sr" role="status" data-search-status></p>
 <p class="lead">輸入商品名稱，一次查看 <span class="nb">7-ELEVEN、</span>全家、萊爾富、全聯、萬家福／樂家康的 2026 年可兌換清單。</p></div></div>
-<section class="sec shelf first"><div class="wrap"><div class="sec-h"><h2>2026 合作通路商品清單</h2><p>{e(CAMPAIGN["listNote"])}</p></div>{store_grid()}</div></section>
+<section class="sec shelf first" id="stores"><div class="wrap"><div class="sec-h"><h2>2026 合作通路商品清單</h2><p>{e(CAMPAIGN["listNote"])}</p></div>{store_grid()}</div></section>
 {before_you_go()}
 <section class="sec shelf"><div class="wrap">{MANUAL_LINKS}</div></section>
 <!--recommendations-->
@@ -298,7 +301,7 @@ LOOKUP_WAIT='''<script>(function(){var m=document.getElementById("main"),r=docum
 m.className="asking";r.innerHTML='<p class="lead">正在查詢商品…</p>';
 setTimeout(function(){if(m.className=="asking"){m.className="slow";r.innerHTML='<p class="lead">網路比較慢，還在查詢。可以再等一下，或改用下面的方式。</p>'}},10000);
 document.addEventListener("DOMContentLoaded",function(){var ok=r.querySelector("h1");m.className=ok?"found":"";if(!ok)r.innerHTML=""})})()</script>'''
-lookup_body=f'''<main id="main"><div class="hero tight"><div class="wrap">{CRUMB}<div class="lookup"><div data-lookup-root></div>{LOOKUP_WAIT}<div class="failed"><h1>查詢沒有完成</h1><p class="lead">可能是網路不穩，商品資料沒有載入。這不代表商品不能兌換。</p><noscript><p class="lead">這個瀏覽器關閉了 JavaScript，請先開啟 JavaScript 再重新查詢。</p></noscript></div><p class="retry"><a class="scan" href="">重新查詢</a><a class="btn line" href="/">改用商品名稱搜尋</a></p></div></div></div>{list_notice()}<div class="wrap" data-lookup-detail></div></main>'''
+lookup_body=f'''<main id="main"><div class="hero tight"><div class="wrap">{CRUMB}<div class="lookup"><div data-lookup-root></div>{LOOKUP_WAIT}<div class="failed"><h1>查詢沒有完成</h1><p class="lead">可能是網路不穩，商品資料沒有載入。這不代表商品不能兌換。</p><noscript><p class="lead">這個瀏覽器關閉了 JavaScript，請先開啟 JavaScript 再重新查詢。</p></noscript></div><p class="retry"><a class="scan" href="">重新查詢</a><a class="btn line" href="/#stores">直接看各通路清單</a></p></div></div></div>{list_notice()}<div class="wrap" data-lookup-detail></div></main>'''
 lookup_scripts='<script src="/assets/data.js"></script><script src="/assets/official-data.js"></script><script src="/assets/barcodes.js"></script><script src="/assets/lookup.js" defer></script>'
 (PUB/'lookup/index.html').write_text(layout(f'揮汗有禮商品掃碼結果｜{LIST_LABEL}非官方查詢','掃描商品條碼後顯示六大合作通路的 2026 年揮汗有禮兌換清單。'+STATUS_LINE,'/lookup/',lookup_body,None,lookup_scripts,'noindex,follow'),encoding='utf-8')
 

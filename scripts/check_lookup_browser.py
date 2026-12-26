@@ -35,6 +35,11 @@ def check(name, problems):
         print(f'✓ {name}')
 
 
+def result_line():
+    print(f'通過 {passed}、失敗 {failed}、略過 0')
+    return 1 if failed else 0
+
+
 def shown(page, selector):
     found = page.locator(selector)
     return found.count() > 0 and found.first.is_visible()
@@ -52,7 +57,7 @@ def failure_problems(page):
     if '正在查詢' in text: out.append('還停在「正在查詢」')
     if '查詢沒有完成' not in text: out.append('沒有失敗說明')
     if '還沒有商品資料' in text: out.append('把載入失敗說成查無商品')
-    for name in ('重新查詢', '改用商品名稱搜尋'):
+    for name in ('重新查詢', '直接看各通路清單'):
         if not shown(page, f'main a:text-is("{name}")'): out.append(f'沒有「{name}」')
     return out
 
@@ -62,6 +67,7 @@ def result_problems(page, heading, events):
     if page.locator('h1:visible').all_inner_texts() != [heading]: out.append(f'標題是 {page.locator("h1:visible").all_inner_texts()}')
     if not shown(page, '.expire') or not shown(page, '.foot'): out.append('看不到期限或頁尾')
     if '查詢沒有完成' in page.inner_text('main') or shown(page, 'main a:text-is("重新查詢")'): out.append('正常結果出現失敗說明')
+    if heading.startswith('這個條碼還沒有') and not shown(page, 'main button:text-is("搜尋商品")'): out.append('查不到時沒有商品名稱搜尋')
     if scans(page) != events: out.append(f'事件是 {scans(page)}')
     return out
 
@@ -107,9 +113,9 @@ def main():
             with page.expect_request(url(KNOWN)): page.click('main a:text-is("重新查詢")')
             page.wait_for_load_state()
             if page.url != url(KNOWN): problems.append(f'重新查詢後網址變成 {page.url}')
-            page.click('main a:text-is("改用商品名稱搜尋")')
+            page.click('main a:text-is("直接看各通路清單")')
             page.wait_for_load_state()
-            if page.url != base + '/': problems.append(f'改用商品名稱搜尋去了 {page.url}')
+            if page.url != base + '/#stores': problems.append(f'直接看各通路清單去了 {page.url}')
         check('關閉 JavaScript', problems)
         page.context.close()
 
@@ -140,8 +146,8 @@ def main():
             delay.clear()
         browser.close()
     server.shutdown()
-    print(f'通過 {passed}、失敗 {failed}')
-    sys.exit(1 if failed else 0)
+    sys.exit(result_line())
 
 
-main()
+if __name__ == '__main__':
+    main()

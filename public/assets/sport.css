@@ -84,6 +84,7 @@ svg{flex:none}
 .find,.code-form form{display:flex;flex-wrap:wrap;flex-direction:column;gap:.5rem;margin-top:.9rem}
 .find input,.code-form input{flex:1 1 auto;width:100%;min-width:0;min-height:3.5rem;border:2px solid var(--ink);border-radius:var(--r);background:#fff;padding:.6rem min(.7rem,2vw);font-size:1.125rem;line-height:1.5;appearance:none}
 .fit-1 .find input{padding-left:2.7rem;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2315241b' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m16 16 5 5'/%3E%3C/svg%3E") .8rem center/1.4rem no-repeat}
+.off{max-width:45rem;margin-top:.6rem;padding:.7rem .9rem;border-radius:var(--r);background:#fff;font-weight:700;line-height:1.5}
 .find input::placeholder,.code-form input::placeholder{color:var(--ink-2);opacity:1}
 .scan{flex:0 1 auto;display:flex;align-items:center;justify-content:center;gap:.45rem;min-height:3.5rem;padding:.5rem .9rem;border-radius:var(--r);background:var(--ink);color:#fff;font-weight:700;line-height:1.5;text-decoration:none}
 .scan:hover{background:#26392d}

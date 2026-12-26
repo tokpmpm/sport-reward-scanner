@@ -31,7 +31,7 @@ test('網頁原始內容就有失敗說明和兩個連結',()=>{
   assert(main.includes('查詢沒有完成'),'沒有失敗說明');
   assert(main.includes('<noscript>'),'沒有說明要開啟 JavaScript');
   assert(/<a [^>]*href="">重新查詢<\/a>/.test(main),'「重新查詢」要是會保留條碼的普通連結');
-  assert(/<a [^>]*href="\/">改用商品名稱搜尋<\/a>/.test(main),'沒有「改用商品名稱搜尋」');
+  assert(/<a [^>]*href="\/#stores">直接看各通路清單<\/a>/.test(main),'沒有「直接看各通路清單」');
   assert(!main.replace(/<script>[\s\S]*?<\/script>/g,'').includes('正在查詢'),'關閉 JavaScript 時會停在正在查詢');
 });
 test('期限和頁尾不靠程式才顯示',()=>{
