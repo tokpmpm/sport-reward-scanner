@@ -70,6 +70,14 @@ ANALYTICS_JS = r'''(function(){
       const a=ev.target.closest('a');
       if(!a)return;
       const href=a.getAttribute('href')||'';
+      if(a.classList.contains('nycard')){
+        const path=location.pathname;
+        const source=path==='/'?'home':path.startsWith('/product/')?'product':'store';
+        try{
+          sportTrack('newyear_card_click',{source_page:source,page_path:path});
+        }catch{} // 統計失敗時仍由瀏覽器開啟連結。
+        return;
+      }
       // 頁內跳轉（目錄、跳到主要內容）不是點通路，不送事件。
       if(href.startsWith('#'))return;
       const store=storeNameFromHref(href);
