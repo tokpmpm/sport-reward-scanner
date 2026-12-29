@@ -4,6 +4,8 @@ from site_text import load_campaign, load_guide
 
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 PUB=ROOT/'public'
+NEWYEAR=(ROOT/'scripts/newyear.html').read_text(encoding='utf-8').strip()
+PRODUCT_NEWYEAR=NEWYEAR.replace('nycard on-ink','nycard on-ink in-product')
 (PUB/'assets').mkdir(parents=True, exist_ok=True)
 (PUB/'scan').mkdir(parents=True, exist_ok=True)
 (PUB/'lookup').mkdir(parents=True, exist_ok=True)
@@ -282,6 +284,7 @@ home=f'''{home_notice()}<main id="main"><div class="hero" id="search"><div class
 <p class="lead">輸入商品名稱，一次查看 <span class="nb">7-ELEVEN、</span>全家、萊爾富、全聯、萬家福／樂家康的 2026 年可兌換清單。</p></div></div>
 <section class="sec shelf first" id="stores"><div class="wrap"><div class="sec-h"><h2>2026 合作通路商品清單</h2><p>{e(CAMPAIGN["listNote"])}</p></div>{store_grid()}</div></section>
 {before_you_go()}
+<section class="sec nycard-home"><div class="wrap">{NEWYEAR}</div></section>
 <section class="sec shelf"><div class="wrap">{MANUAL_LINKS}</div></section>
 <!--recommendations-->
 <section class="sec shelf"><div class="wrap split"><div class="sec-h"><h2>大家可能在找</h2></div><nav class="links" aria-label="大家可能在找">{seo_links}</nav></div></section>
@@ -326,7 +329,7 @@ for item in MANUAL['lookups']:
     title=f'揮汗有禮{item["name"]}可以換嗎？2026 年合作通路清單查詢'
     desc=f'查詢 2026 揮汗有禮「{item["name"]}」在合作通路的可兌換品項，依官方清單整理。{STATUS_LINE}'
     body=f'''<main id="main"><div class="hero"><div class="wrap">{CRUMB}<h1>{e(item['name'])}<br>2026 <span class="nb">哪裡</span><span class="nb">可以換？</span></h1><p class="lead">查看合作通路 2026 年清單中可確認的兌換品項。<span class="nb">{eligible} 個通路可確認，</span><span class="nb">{LIST_LABEL}整理 {e(CAT['updatedAt'])}。</span></p><ul class="answers">{''.join(answers)}</ul>{unknown_note}</div></div>{list_notice()}
-<div class="wrap">{''.join(sections)}<p class="note"><strong>提醒</strong><br>門市供應與實際結帳結果仍以現場 POS 為準。</p></div>
+<div class="wrap">{PRODUCT_NEWYEAR}{''.join(sections)}<p class="note"><strong>提醒</strong><br>門市供應與實際結帳結果仍以現場 POS 為準。</p></div>
 <section class="sec shelf gap"><div class="wrap">{MANUAL_LINKS}<p class="more-scan"><a class="btn line" href="/scan/">{I_BAR}掃商品條碼</a></p></div></section></main>'''
     out=PUB/'product'/item['id']/'index.html'; out.parent.mkdir(parents=True,exist_ok=True); out.write_text(layout(title,desc,f'/product/{item["id"]}/',body,{"@context":"https://schema.org","@type":"WebPage","name":title,"url":f'{BASE}/product/{item["id"]}/'}),encoding='utf-8')
 
@@ -343,21 +346,21 @@ def render_seven(store,summary):
         jump+=f'<a class="chip" href="#group-{g}">{e(label)}</a>'
         cats=''.join(render_category(index[n][1],index[n][0],opened=g==1 and n==names[0]) for n in names)
         groups+=f'<section class="group"><h3 id="group-{g}">{e(label)}</h3>{cats}</section>'
-    return catalog_head('2026 年官方商品清單',summary)+f'<div class="cats"><nav class="jump" aria-label="商品分類">{jump}</nav><div>{groups}</div></div>'
+    return catalog_head('2026 年官方商品清單',summary)+f'<div class="cats"><nav class="jump" aria-label="商品分類">{jump}</nav><div>{NEWYEAR}{groups}</div></div>'
 def render_fixed(store,summary):
     bonus=store.get('bonusCategories',[]); out=''
     if bonus:
         cats=''.join(render_category(c,i,'bonus',i==1) for i,c in enumerate(bonus,1))
         title=f"2026 年另外加碼 {store['bonusTotal']} 項"
-        out+=f'<section class="group">{catalog_head(title,"商品券超值加碼")}<div class="flat">{cats}</div></section>'
+        out+=f'<section class="group">{catalog_head(title,"商品券超值加碼")}{NEWYEAR}<div class="flat">{cats}</div></section>'
     cats=''.join(render_category(c,i,opened=i==1 and not bonus) for i,c in enumerate(store['categories'],1))
-    return out+f'<section class="group">{catalog_head("2026 年官方商品清單",summary)}<div class="flat">{cats}</div></section>'
+    return out+f'<section class="group">{catalog_head("2026 年官方商品清單",summary)}{"" if bonus else NEWYEAR}<div class="flat">{cats}</div></section>'
 def render_rules(store,summary):
     rows=''
     for i,c in enumerate(store['categories'],1):
         examples=f'<small>例如：{e(c["examples"])}</small>' if c.get('examples') else ''
         rows+=f'<article class="cat rule" id="cat-{i}"><b>{e(c["name"])}</b>{examples}</article>'
-    return f'<section class="group">{catalog_head("2026 年官方可兌換類別",summary)}<div class="flat rules">{rows}</div></section>'
+    return f'<section class="group">{catalog_head("2026 年官方可兌換類別",summary)}{NEWYEAR}<div class="flat rules">{rows}</div></section>'
 
 for key,meta in SHOWN.items():
     store=OFFICIAL[key]; d=PUB/meta['slug']; d.mkdir(parents=True,exist_ok=True); facts=FACTS[key]
