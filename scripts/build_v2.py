@@ -211,7 +211,7 @@ def barcode_qa():
     items=BARCODES.get('items',[]); codes=[x.get('barcode','') for x in items]
     errors=[]
     if BARCODES.get('count')!=len(items): errors.append(f"barcode count field {BARCODES.get('count')}/{len(items)}")
-    if len(items)!=99: errors.append(f"expected 99 barcodes, got {len(items)}")
+    if len(items)!=133: errors.append(f"expected 133 barcodes, got {len(items)}")
     if len(set(codes))!=len(codes): errors.append('duplicate barcodes')
     bad=[c for c in codes if not gtin_ok(c)]
     if bad: errors.append('invalid GTIN: '+', '.join(bad))
