@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07",
+  "updatedAt": "2026-12-31",
   "stores": {
     "seven": {
       "name": "7-ELEVEN",
@@ -330,6 +330,381 @@
         "pxmart": {"status": "unknown", "items": []},
         "wanjiafu": {"status": "category", "items": ["無糖茶"]},
         "lejiakang": {"status": "category", "items": ["無糖茶"]}
+      }
+    },
+    {
+      "id": "gtin-4710018346903",
+      "barcode": "4710018346903",
+      "name": "原萃日式玄米綠茶580ml",
+      "category": "無糖茶",
+      "aliases": [],
+      "stores": {
+        "seven": {"status": "exact", "items": ["原萃玄米綠茶PET580"]},
+        "family": {"status": "exact", "items": ["原萃玄米綠茶"]},
+        "hilife": {"status": "unknown", "items": []},
+        "pxmart": {"status": "unknown", "items": []},
+        "wanjiafu": {"status": "category", "items": ["無糖茶"]},
+        "lejiakang": {"status": "category", "items": ["無糖茶"]}
+      }
+    },
+    {
+      "id": "gtin-4710421076756",
+      "barcode": "4710421076756",
+      "name": "御茶園日式紅茶和紅茶-無糖590ml",
+      "category": "無糖茶",
+      "aliases": [],
+      "stores": {
+        "seven": {"status": "unknown", "items": []},
+        "family": {"status": "exact", "items": ["御茶園和紅茶"]},
+        "hilife": {"status": "unknown", "items": []},
+        "pxmart": {"status": "unknown", "items": []},
+        "wanjiafu": {"status": "category", "items": ["無糖茶"]},
+        "lejiakang": {"status": "category", "items": ["無糖茶"]}
+      }
+    },
+    {
+      "id": "gtin-4710154014292",
+      "barcode": "4710154014292",
+      "name": "黑松茶花綠茶.無糖1230ml",
+      "category": "無糖茶",
+      "aliases": [],
+      "stores": {
+        "seven": {"status": "unknown", "items": []},
+        "family": {"status": "unknown", "items": []},
+        "hilife": {"status": "unknown", "items": []},
+        "pxmart": {"status": "unknown", "items": []},
+        "wanjiafu": {"status": "category", "items": ["無糖茶"]},
+        "lejiakang": {"status": "category", "items": ["無糖茶"]}
+      }
+    },
+    {
+      "id": "gtin-3057640100673",
+      "barcode": "3057640100673",
+      "name": "光泉法國富維克天然礦泉水500ml",
+      "category": "瓶裝水",
+      "aliases": [],
+      "stores": {
+        "seven": {"status": "exact", "items": ["富維克礦泉水PET500"]},
+        "family": {"status": "exact", "items": ["富維克礦泉水"]},
+        "hilife": {"status": "exact", "items": ["富維克礦泉水500ml"]},
+        "pxmart": {"status": "unknown", "items": []},
+        "wanjiafu": {"status": "category", "items": ["瓶裝水類"]},
+        "lejiakang": {"status": "category", "items": ["瓶裝水類"]}
+      }
+    },
+    {
+      "id": "gtin-4716426971119",
+      "barcode": "4716426971119",
+      "name": "寶礦力水得345ml",
+      "category": "運動飲料",
+      "aliases": [],
+      "stores": {
+        "seven": {"status": "unknown", "items": []},
+        "family": {"status": "exact", "items": ["寶礦力水得"]},
+        "hilife": {"status": "unknown", "items": []},
+        "pxmart": {"status": "category", "items": ["運動飲料／乳酸飲料"]},
+        "wanjiafu": {"status": "category", "items": ["運動飲料"]},
+        "lejiakang": {"status": "category", "items": ["運動飲料"]}
+      }
+    },
+    {
+      "id": "gtin-4710088820792",
+      "barcode": "4710088820792",
+      "name": "統一瑞穗全脂鮮乳400ml",
+      "category": "鮮乳",
+      "aliases": [],
+      "stores": {
+        "seven": {"status": "exact", "items": ["瑞穗鮮乳-全脂鮮乳400ml", "瑞穗鮮乳-全脂鮮乳400ml(盒)"]},
+        "family": {"status": "exact", "items": ["瑞穗全脂鮮奶"]},
+        "hilife": {"status": "exact", "items": ["瑞穗全脂鮮乳400ml"]},
+        "pxmart": {"status": "category", "items": ["冷藏鮮乳"]},
+        "wanjiafu": {"status": "category", "items": ["鮮乳、豆奶"]},
+        "lejiakang": {"status": "category", "items": ["鮮乳、豆奶"]}
+      }
+    },
+    {
+      "id": "gtin-4710088434685",
+      "barcode": "4710088434685",
+      "name": "統一瑞穗低脂鮮乳930ml",
+      "category": "鮮乳",
+      "aliases": [],
+      "stores": {
+        "seven": {"status": "exact", "items": ["瑞穗低脂鮮乳930ml(盒)"]},
+        "family": {"status": "unknown", "items": []},
+        "hilife": {"status": "exact", "items": ["瑞穗低脂鮮奶930ml"]},
+        "pxmart": {"status": "category", "items": ["冷藏鮮乳"]},
+        "wanjiafu": {"status": "category", "items": ["鮮乳、豆奶"]},
+        "lejiakang": {"status": "category", "items": ["鮮乳、豆奶"]}
+      }
+    },
+    {
+      "id": "gtin-4710088824028",
+      "barcode": "4710088824028",
+      "name": "統一瑞穗極製低溫殺菌鮮乳930ml",
+      "category": "鮮乳",
+      "aliases": [],
+      "stores": {
+        "seven": {"status": "exact", "items": ["瑞穗極制72度低溫殺菌鮮乳930ml"]},
+        "family": {"status": "unknown", "items": []},
+        "hilife": {"status": "unknown", "items": []},
+        "pxmart": {"status": "category", "items": ["冷藏鮮乳"]},
+        "wanjiafu": {"status": "category", "items": ["鮮乳、豆奶"]},
+        "lejiakang": {"status": "category", "items": ["鮮乳、豆奶"]}
+      }
+    },
+    {
+      "id": "gtin-4710126150454",
+      "barcode": "4710126150454",
+      "name": "義美無乳糖全脂鮮乳900ml",
+      "category": "鮮乳",
+      "aliases": [],
+      "stores": {
+        "seven": {"status": "unknown", "items": []},
+        "family": {"status": "unknown", "items": []},
+        "hilife": {"status": "unknown", "items": []},
+        "pxmart": {"status": "category", "items": ["冷藏鮮乳"]},
+        "wanjiafu": {"status": "category", "items": ["鮮乳、豆奶"]},
+        "lejiakang": {"status": "category", "items": ["鮮乳、豆奶"]}
+      }
+    },
+    {
+      "id": "gtin-4710105010663",
+      "barcode": "4710105010663",
+      "name": "光泉乳香世家高品質純鮮乳936ml",
+      "category": "鮮乳",
+      "aliases": [],
+      "stores": {
+        "seven": {"status": "unknown", "items": []},
+        "family": {"status": "unknown", "items": []},
+        "hilife": {"status": "exact", "items": ["乳香世家全脂大鮮乳936ml"]},
+        "pxmart": {"status": "category", "items": ["冷藏鮮乳"]},
+        "wanjiafu": {"status": "category", "items": ["鮮乳、豆奶"]},
+        "lejiakang": {"status": "category", "items": ["鮮乳、豆奶"]}
+      }
+    },
+    {
+      "id": "gtin-4710105024134",
+      "barcode": "4710105024134",
+      "name": "乳香世家高品質純鮮乳220ml",
+      "category": "鮮乳",
+      "aliases": [],
+      "stores": {
+        "seven": {"status": "unknown", "items": []},
+        "family": {"status": "exact", "items": ["乳香世家全脂鮮乳２２０ｍｌ"]},
+        "hilife": {"status": "exact", "items": ["乳香世家全脂鮮乳220ml"]},
+        "pxmart": {"status": "category", "items": ["冷藏鮮乳"]},
+        "wanjiafu": {"status": "category", "items": ["鮮乳、豆奶"]},
+        "lejiakang": {"status": "category", "items": ["鮮乳、豆奶"]}
+      }
+    },
+    {
+      "id": "gtin-4710105011042",
+      "barcode": "4710105011042",
+      "name": "光泉鮮豆漿936ml",
+      "category": "豆漿／穀物飲",
+      "aliases": [],
+      "stores": {
+        "seven": {"status": "unknown", "items": []},
+        "family": {"status": "unknown", "items": []},
+        "hilife": {"status": "exact", "items": ["光泉鮮豆漿936ml"]},
+        "pxmart": {"status": "category", "items": ["豆漿/米漿/燕麥/五穀飲"]},
+        "wanjiafu": {"status": "category", "items": ["鮮乳、豆奶"]},
+        "lejiakang": {"status": "category", "items": ["鮮乳、豆奶"]}
+      }
+    },
+    {
+      "id": "gtin-4710105011035",
+      "barcode": "4710105011035",
+      "name": "光泉無加糖濃豆漿936ml",
+      "category": "豆漿／穀物飲",
+      "aliases": [],
+      "stores": {
+        "seven": {"status": "unknown", "items": []},
+        "family": {"status": "unknown", "items": []},
+        "hilife": {"status": "unknown", "items": []},
+        "pxmart": {"status": "category", "items": ["豆漿/米漿/燕麥/五穀飲"]},
+        "wanjiafu": {"status": "category", "items": ["鮮乳、豆奶"]},
+        "lejiakang": {"status": "category", "items": ["鮮乳、豆奶"]}
+      }
+    },
+    {
+      "id": "gtin-4710088434241",
+      "barcode": "4710088434241",
+      "name": "統一陽光黃金豆豆漿900ml",
+      "category": "豆漿／穀物飲",
+      "aliases": [],
+      "stores": {
+        "seven": {"status": "exact", "items": ["統一陽光陽光黃金豆豆漿900ml"]},
+        "family": {"status": "unknown", "items": []},
+        "hilife": {"status": "unknown", "items": []},
+        "pxmart": {"status": "category", "items": ["豆漿/米漿/燕麥/五穀飲"]},
+        "wanjiafu": {"status": "category", "items": ["鮮乳、豆奶"]},
+        "lejiakang": {"status": "category", "items": ["鮮乳、豆奶"]}
+      }
+    },
+    {
+      "id": "gtin-4710063337062",
+      "barcode": "4710063337062",
+      "name": "大醇豆無加糖豆漿936ml",
+      "category": "豆漿／穀物飲",
+      "aliases": [],
+      "stores": {
+        "seven": {"status": "unknown", "items": []},
+        "family": {"status": "unknown", "items": []},
+        "hilife": {"status": "unknown", "items": []},
+        "pxmart": {"status": "category", "items": ["豆漿/米漿/燕麥/五穀飲"]},
+        "wanjiafu": {"status": "category", "items": ["鮮乳、豆奶"]},
+        "lejiakang": {"status": "category", "items": ["鮮乳、豆奶"]}
+      }
+    },
+    {
+      "id": "gtin-4710063337802",
+      "barcode": "4710063337802",
+      "name": "大醇豆無加糖豆漿375ml",
+      "category": "豆漿／穀物飲",
+      "aliases": [],
+      "stores": {
+        "seven": {"status": "unknown", "items": []},
+        "family": {"status": "exact", "items": ["大醇豆無加糖豆漿"]},
+        "hilife": {"status": "unknown", "items": []},
+        "pxmart": {"status": "category", "items": ["豆漿/米漿/燕麥/五穀飲"]},
+        "wanjiafu": {"status": "category", "items": ["鮮乳、豆奶"]},
+        "lejiakang": {"status": "category", "items": ["鮮乳、豆奶"]}
+      }
+    },
+    {
+      "id": "gtin-4710126194403",
+      "barcode": "4710126194403",
+      "name": "義美古早傳統豆奶-無加糖2000ml",
+      "category": "豆漿／穀物飲",
+      "aliases": [],
+      "stores": {
+        "seven": {"status": "unknown", "items": []},
+        "family": {"status": "unknown", "items": []},
+        "hilife": {"status": "unknown", "items": []},
+        "pxmart": {"status": "category", "items": ["豆漿/米漿/燕麥/五穀飲"]},
+        "wanjiafu": {"status": "category", "items": ["鮮乳、豆奶"]},
+        "lejiakang": {"status": "category", "items": ["鮮乳、豆奶"]}
+      }
+    },
+    {
+      "id": "gtin-4710126206281",
+      "barcode": "4710126206281",
+      "name": "義美無加糖高纖全豆豆奶936ml",
+      "category": "豆漿／穀物飲",
+      "aliases": [],
+      "stores": {
+        "seven": {"status": "unknown", "items": []},
+        "family": {"status": "unknown", "items": []},
+        "hilife": {"status": "unknown", "items": []},
+        "pxmart": {"status": "category", "items": ["豆漿/米漿/燕麥/五穀飲"]},
+        "wanjiafu": {"status": "category", "items": ["鮮乳、豆奶"]},
+        "lejiakang": {"status": "category", "items": ["鮮乳、豆奶"]}
+      }
+    },
+    {
+      "id": "gtin-4710105011011",
+      "barcode": "4710105011011",
+      "name": "光泉米漿936ml",
+      "category": "豆漿／穀物飲",
+      "aliases": [],
+      "stores": {
+        "seven": {"status": "unknown", "items": []},
+        "family": {"status": "unknown", "items": []},
+        "hilife": {"status": "exact", "items": ["光泉米漿936ml"]},
+        "pxmart": {"status": "category", "items": ["豆漿/米漿/燕麥/五穀飲"]},
+        "wanjiafu": {"status": "category", "items": ["鮮乳、豆奶"]},
+        "lejiakang": {"status": "category", "items": ["鮮乳、豆奶"]}
+      }
+    },
+    {
+      "id": "gtin-4710105321325",
+      "barcode": "4710105321325",
+      "name": "光泉鮮豆漿200mlx6入",
+      "category": "豆漿／穀物飲",
+      "aliases": [],
+      "stores": {
+        "seven": {"status": "unknown", "items": []},
+        "family": {"status": "unknown", "items": []},
+        "hilife": {"status": "unknown", "items": []},
+        "pxmart": {"status": "category", "items": ["豆漿/米漿/燕麥/五穀飲"]},
+        "wanjiafu": {"status": "category", "items": ["鮮乳、豆奶"]},
+        "lejiakang": {"status": "category", "items": ["鮮乳、豆奶"]}
+      }
+    },
+    {
+      "id": "gtin-4710339006425",
+      "barcode": "4710339006425",
+      "name": "福樂頂級無加糖希臘式優酪135gx2入",
+      "category": "優格／優酪乳／發酵乳",
+      "aliases": [],
+      "stores": {
+        "seven": {"status": "unknown", "items": []},
+        "family": {"status": "unknown", "items": []},
+        "hilife": {"status": "unknown", "items": []},
+        "pxmart": {"status": "category", "items": ["希臘式優格/希臘優格"]},
+        "wanjiafu": {"status": "category", "items": ["發酵製品"]},
+        "lejiakang": {"status": "category", "items": ["發酵製品"]}
+      }
+    },
+    {
+      "id": "gtin-4710088436009",
+      "barcode": "4710088436009",
+      "name": "統一AB優酪乳-原味902ml",
+      "category": "優格／優酪乳／發酵乳",
+      "aliases": [],
+      "stores": {
+        "seven": {"status": "exact", "items": ["ＡＢ原味優酪乳902ml(瓶)"]},
+        "family": {"status": "unknown", "items": []},
+        "hilife": {"status": "unknown", "items": []},
+        "pxmart": {"status": "unknown", "items": []},
+        "wanjiafu": {"status": "category", "items": ["發酵製品"]},
+        "lejiakang": {"status": "category", "items": ["發酵製品"]}
+      }
+    },
+    {
+      "id": "gtin-4711080040287",
+      "barcode": "4711080040287",
+      "name": "新養樂多活菌發酵乳125mlx4入",
+      "category": "優格／優酪乳／發酵乳",
+      "aliases": [],
+      "stores": {
+        "seven": {"status": "unknown", "items": []},
+        "family": {"status": "unknown", "items": []},
+        "hilife": {"status": "unknown", "items": []},
+        "pxmart": {"status": "unknown", "items": []},
+        "wanjiafu": {"status": "category", "items": ["發酵製品"]},
+        "lejiakang": {"status": "category", "items": ["發酵製品"]}
+      }
+    },
+    {
+      "id": "gtin-4711080061114",
+      "barcode": "4711080061114",
+      "name": "雅可樂多養樂多300LIGHT活菌發酵乳100mlx10入",
+      "category": "優格／優酪乳／發酵乳",
+      "aliases": [],
+      "stores": {
+        "seven": {"status": "unknown", "items": []},
+        "family": {"status": "unknown", "items": []},
+        "hilife": {"status": "unknown", "items": []},
+        "pxmart": {"status": "unknown", "items": []},
+        "wanjiafu": {"status": "category", "items": ["發酵製品"]},
+        "lejiakang": {"status": "category", "items": ["發酵製品"]}
+      }
+    },
+    {
+      "id": "gtin-4711080036280",
+      "barcode": "4711080036280",
+      "name": "養樂多joie優酪乳-無加糖125mlx4入",
+      "category": "優格／優酪乳／發酵乳",
+      "aliases": [],
+      "stores": {
+        "seven": {"status": "unknown", "items": []},
+        "family": {"status": "unknown", "items": []},
+        "hilife": {"status": "unknown", "items": []},
+        "pxmart": {"status": "category", "items": ["無糖優酪乳"]},
+        "wanjiafu": {"status": "category", "items": ["發酵製品"]},
+        "lejiakang": {"status": "category", "items": ["發酵製品"]}
       }
     }
   ]
