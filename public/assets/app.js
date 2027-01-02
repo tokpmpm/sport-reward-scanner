@@ -16,7 +16,7 @@
     if(!hits.length){box.innerHTML='<div class="search-row"><span><b>目前沒找到</b><small>可改用較短的品牌或商品名稱，或查看各通路 2026 年清單。</small></span></div>';return}
     const more=!showAll&&hits.length>FIRST?`<button class="search-more" type="button" data-search-more>查看全部 ${hits.length} 筆</button>`:'';
     const collapse=showAll&&hits.length>FIRST?'<button class="search-more" type="button" data-search-less>收合搜尋結果</button>':'';
-    box.innerHTML=`<div class="search-count">找到 ${hits.length} 筆</div>${rows}${more}${collapse}`;
+    box.innerHTML=`<div class="search-count">找到 ${hits.length} 筆（2026 清單，活動已截止）</div>${rows}${more}${collapse}`;
   }
   document.querySelectorAll('[data-product-search]').forEach(input=>{
     input.addEventListener('input',()=>render(input,false));

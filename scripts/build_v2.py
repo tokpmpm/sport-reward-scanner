@@ -17,8 +17,10 @@ BARCODES=json.loads((ROOT/'data/barcodes.json').read_text(encoding='utf-8'))
 OFFICIAL={key:json.loads((ROOT/rel).read_text(encoding='utf-8')) for key,rel in MANIFEST['stores'].items()}
 CAMPAIGN=load_campaign()
 LIST_LABEL=CAMPAIGN['listLabel']
-STATUS_LINE='；'.join(x for x in (CAMPAIGN['couponDeadline'],CAMPAIGN['nextListStatus']) if x)
-if STATUS_LINE: STATUS_LINE+='。'
+def sentence(text): return text+'。' if text else ''
+# 搜尋說明會被截短，「已截止」放最前面，2027 清單狀態放最後。
+CLOSED_LINE=sentence(CAMPAIGN['couponClosed'])
+NEXT_LINE=sentence(CAMPAIGN['nextListStatus'])
 BASE='https://sport.meshthings.com'
 GOV='https://500.gov.tw/registrant/'
 ALLOWANCE={x['store']:x for x in json.loads((ROOT/'data/recommendations.json').read_text(encoding='utf-8'))['allowances']}
@@ -91,25 +93,20 @@ def campaign_link(css=''):
     return f'<a{cls} href="{CAMPAIGN["nextPath"]}">{e(CAMPAIGN["nextLinkLabel"])}</a>'
 
 def home_notice():
-    deadline=f'<p class="expiry">{e(CAMPAIGN["couponDeadline"])}。</p>' if CAMPAIGN['couponDeadline'] else ''
-    step=f'<a class="step" href="#before-use">{e(CAMPAIGN["couponShort"])}</a>' if CAMPAIGN['couponShort'] else ''
-    return ('<section class="notice on-ink" aria-label="2027 開跑與 2026 加碼券期限提醒"><div class="wrap">'
-            f'<div><h2>{e(CAMPAIGN["nextTitle"])}</h2>{deadline}{step}</div>{campaign_link("btn")}</div></section>')
+    expired=f'<p class="expiry">{e(CAMPAIGN["couponExpired"])}</p>' if CAMPAIGN['couponExpired'] else ''
+    return ('<section class="notice on-ink" aria-label="2027 開跑與 2026 加碼券已截止"><div class="wrap">'
+            f'<div><h2>{e(CAMPAIGN["nextTitle"])}</h2>{expired}</div>{campaign_link("btn")}</div></section>')
 
 def before_you_go():
-    """首頁用券步驟和 2027 參加說明：放在通路清單後面，才不會把搜尋推走。"""
-    coupon=''
-    if CAMPAIGN['couponReminder']:
-        deadline=f'<p>{e(CAMPAIGN["couponDeadline"])}。</p>' if CAMPAIGN['couponDeadline'] else ''
-        coupon=f'<div><h3>用 2026 加碼券</h3><p>{e(CAMPAIGN["couponReminder"])}</p>{deadline}<a href="{GOV}" target="_blank" rel="noreferrer">運動部官方活動頁 ↗</a></div>'
-    return ('<section class="sec" id="before-use"><div class="wrap"><div class="sec-h"><h2>兌換和參加前先看</h2></div>'
-            f'<div class="brief">{coupon}<div><h3>{e(CAMPAIGN["nextTitle"])}</h3><p>{e(CAMPAIGN["rewardSummary"])}。</p>{campaign_link()}</div></div></div></section>')
+    """首頁的 2027 參加說明：放在通路清單後面，才不會把搜尋推走。"""
+    return ('<section class="sec" id="before-use"><div class="wrap"><div class="sec-h"><h2>2027 參加前先看</h2></div>'
+            f'<div class="brief"><div><h3>{e(CAMPAIGN["nextTitle"])}</h3><p>{e(CAMPAIGN["rewardSummary"])}。</p>{campaign_link()}</div></div></div></section>')
 
 def list_notice():
-    deadline,reminder,status=CAMPAIGN['couponDeadline'],CAMPAIGN['couponReminder'],CAMPAIGN['nextListStatus']
-    lines=(f'<p><b>{e(deadline)}。</b></p>' if deadline else '')+(f'<p><strong>{e(CAMPAIGN["couponShort"])}。</strong></p>' if CAMPAIGN['couponShort'] else '')+(f'<p>{e(reminder)}</p>' if reminder else '')+(f'<p>{e(status)}。</p>' if status else '')
+    closed,archive,status=CAMPAIGN['couponClosed'],CAMPAIGN['archiveNote'],CAMPAIGN['nextListStatus']
+    lines=(f'<p><b>{e(closed)}。</b></p>' if closed else '')+(f'<p>{e(archive)}。{e(sentence(status))}</p>' if archive else '')
     if not lines: return ''
-    return ('<aside class="expire" role="note" aria-label="2026 清單與加碼券期限提醒"><div class="wrap">'
+    return ('<aside class="expire" role="note" aria-label="2026 加碼券已截止"><div class="wrap">'
             f'<div>{lines}</div>{campaign_link()}</div></aside>')
 
 def footer():
@@ -118,7 +115,7 @@ def footer():
         f'<a href="{GOV}" target="_blank" rel="noreferrer">運動部官方活動頁 ↗</a>',
         *[f'<a href="/{m["slug"]}/">{e(m["name"])}</a>' for m in SHOWN.values()],
     ])
-    return f'''<footer class="foot"><div class="wrap"><strong>本站不是運動部官方網站。</strong><br>兌換資料依「揮汗有禮」活動公開資訊整理，{LIST_LABEL}最後整理：{CAT['updatedAt']}。實際活動規則、商品、庫存與門市結帳結果以官方公告及現場 POS 為準。<nav aria-label="頁尾">{links}</nav></div></footer>'''
+    return f'''<footer class="foot"><div class="wrap"><strong>本站不是運動部官方網站。</strong><br>兌換資料依「揮汗有禮」活動公開資訊整理，{LIST_LABEL}最後整理：{CAT['updatedAt']}。清單僅供參考，活動規則與商品以官方公告為準。<nav aria-label="頁尾">{links}</nav></div></footer>'''
 
 def jsonld(obj): return '<script type="application/ld+json">'+json.dumps(obj,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')+'</script>'
 def layout(title,desc,path,body,schema=None,scripts='',robots='index,follow,max-image-preview:large'):
@@ -251,23 +248,23 @@ def store_grid(skip=None):
     for k,m in SHOWN.items():
         if k==skip: continue
         allow=ALLOWANCE[m['name']]
-        cards+=f'<a class="store" href="/{m["slug"]}/"><b>{e(m["name"])}{I_NEXT}</b><span>{e(FACTS[k]["count"])}</span><span title="{e(allow["note"])}">可折 {allow["amount"]} 元</span></a>'
+        cards+=f'<a class="store" href="/{m["slug"]}/"><b>{e(m["name"])}{I_NEXT}</b><span>{e(FACTS[k]["count"])}</span><span title="{e(allow["note"])}">2026 年可折 {allow["amount"]} 元（已截止）</span></a>'
     return f'<div class="stores{"" if skip else " five"}">{cards}</div>'
 
 SEO_LINKS=[('/2027/','2027 揮汗有禮怎麼參加？'),('/7-eleven/','2026 揮汗有禮 7-11 可換什麼？'),('/familymart/','2026 揮汗有禮全家可換什麼？'),('/hilife/','2026 揮汗有禮萊爾富兌換商品'),('/product/tea-egg/','2026 揮汗有禮茶葉蛋可以換嗎？')]
 seo_links=''.join(f'<a href="{h}">{t}{I_NEXT}</a>' for h,t in SEO_LINKS)
 HOME_FAQS=[
-    ('2026 加碼券要在什麼時候前用完？',CAMPAIGN['couponDeadline']+'。不補發、不展延，也不能折換現金或更換其他商品。'),
-    ('2026 加碼券怎麼用？可以分次或轉讓嗎？','在使用期限內，先登入官網「我的任務」頁面，發送簡訊並通過驗證後，才會產生有效的 QR Code 或一維碼，再到合作店家依現場結帳流程抵用。每張加碼券限一次抵用完畢，不能分次折抵；也限本人使用，不能轉讓他人。'+CAMPAIGN['couponDeadline']+'。'),
-    ('現在還能領 2026 加碼券嗎？','不行。2026 加碼券共 300 萬份，已全數發放完畢並停止發放。2027 揮汗有禮 1/18 開跑，'+CAMPAIGN['rewardSummary']+'。'),
+    ('2026 加碼券什麼時候到期？','使用期限到 2026/12/31 24:00，現在已經過期。當時逾期失效，不補發、不展延，也不能折換現金或更換其他商品。'),
+    ('2026 加碼券當時可以分次或轉讓嗎？','不行。每張限本人使用，而且是一次抵用完畢，不能分次折抵，也不能轉讓他人。'),
+    ('現在還能領 2026 加碼券嗎？','不行。2026 加碼券共 300 萬份，當時已全數發放完畢。2027 揮汗有禮 1/18 開跑，'+CAMPAIGN['rewardSummary']+'。'),
     ('2026 延續活動的 500 元運動幣怎麼領？','12/22 已抽出，中籤者 2027/1/18 上午 10 點起領取，6/30 前要完成領用，逾期失效。中籤結果和領用方式請到運動部活動官網查詢。'),
     ('2026 年的清單，2027 年還能用嗎？',f'截至 {CAMPAIGN["verifiedAt"]}，官方尚未公布，請先不要當成 2027 年清單。'),
-    ('揮汗有禮可以換什麼？','不同通路品項不同，可直接搜尋商品名稱或查看各通路的 2026 年清單。'+CAMPAIGN['nextListStatus']+'。實際仍以官方公告與門市 POS 為準。'),
-    ('家樂福可以用 2026 揮汗有禮加碼券嗎？','不行。2026 年官方公告的合作通路只有 7-ELEVEN、全家、萊爾富、全聯、萬家福、樂家康，家樂福不在名單內。'+f'截至 {CAMPAIGN["verifiedAt"]}，2027 年的合作通路尚未公布。'),
-    ('運動幣和揮汗有禮有什麼不同？','「揮汗有禮」是運動部鼓勵民眾完成運動任務的活動。2026 年的獎勵是可在合作通路兌換健康商品的加碼券（部分通路公告稱為「運動幣加碼活動」）；2027 年'+CAMPAIGN['rewardSummary']+'。500 元運動幣則是從 2026 延續活動的金級證書得主中抽籤。本站整理的是 2026 加碼券在各通路的可兌換商品。'),
-    ('掃條碼找不到怎麼辦？','部分商品條碼仍在補充中。掃不到不代表 2026 年不能兌換，直接搜尋商品名稱即可。'),
+    ('揮汗有禮可以換什麼？','2026 年各通路品項不同，可直接搜尋商品名稱或查看各通路的 2026 年清單。'+NEXT_LINE+'2027 年能換什麼以官方公告為準。'),
+    ('家樂福當時可以用 2026 揮汗有禮加碼券嗎？','不行。2026 年官方公告的合作通路只有 7-ELEVEN、全家、萊爾富、全聯、萬家福、樂家康，家樂福不在名單內。'+f'截至 {CAMPAIGN["verifiedAt"]}，2027 年的合作通路尚未公布。'),
+    ('運動幣和揮汗有禮有什麼不同？','「揮汗有禮」是運動部鼓勵民眾完成運動任務的活動。2026 年的獎勵是當時可在合作通路兌換健康商品的加碼券（部分通路公告稱為「運動幣加碼活動」）；2027 年'+CAMPAIGN['rewardSummary']+'。500 元運動幣則是從 2026 延續活動的金級證書得主中抽籤。本站整理的是 2026 加碼券當時在各通路的可兌換商品。'),
+    ('掃條碼找不到怎麼辦？','部分商品條碼仍在補充中。掃不到不代表 2026 清單裡沒有，直接搜尋商品名稱即可。'),
     ('沒有條碼的茶葉蛋、地瓜、咖啡怎麼查？','可使用上方「沒有條碼／不好掃」的快速入口。'),
-    ('這是官方網站嗎？','不是。本站是非官方查詢工具，兌換仍以官方公告與門市 POS 為準。'),
+    ('這是官方網站嗎？','不是。本站是非官方查詢工具，活動規則以運動部官方公告為準。'),
 ]
 FAQ_ANSWERS=CAMPAIGN.get('faqAnswers',{})
 if set(FAQ_ANSWERS)-{q for q,_ in HOME_FAQS}: raise SystemExit('faqAnswers 的題目和常見問題對不上')
@@ -279,10 +276,10 @@ home_schema={"@context":"https://schema.org","@type":"WebApplication","name":"�
 # app.js 只有在搜尋資料都齊全時才設定 SPORT_SEARCH_READY。沒設定就顯示說明並停用輸入框，避免沒反應，也避免統計程式送出 0 筆。
 SEARCH_OFF_TEXT='搜尋暫時無法使用，請直接點下面的通路看清單。'
 SEARCH_OFF=f'''<p class="off" data-search-off role="alert" hidden>{SEARCH_OFF_TEXT}</p><noscript><p class="off">{SEARCH_OFF_TEXT}</p></noscript><script>document.addEventListener("DOMContentLoaded",function(){{if(window.SPORT_SEARCH_READY)return;document.querySelector("[data-search-off]").hidden=false;document.querySelector("[data-product-search]").disabled=true}})</script>'''
-home=f'''{home_notice()}<main id="main"><div class="hero" id="search"><div class="wrap"><h1><span class="nb">揮汗有禮，</span><span class="nb">搜商品</span><br><span class="nb">就知道</span><span class="nb">能不能換</span></h1>
+home=f'''{home_notice()}<main id="main"><div class="hero" id="search"><div class="wrap"><h1><span class="nb">揮汗有禮，</span><span class="nb">搜商品</span><br><span class="nb">查 2026</span> <span class="nb">兌換清單</span></h1>
 <label class="find-label" for="q">搜尋商品</label><div class="find" role="search"><input id="q" data-product-search type="search" autocomplete="off" placeholder="例如：拿鐵">{SCAN_LINK}<div class="results" data-search-results></div></div>{SEARCH_OFF}<p class="sr" role="status" data-search-status></p>
-<p class="lead">輸入商品名稱，一次查看 <span class="nb">7-ELEVEN、</span>全家、萊爾富、全聯、萬家福／樂家康的 2026 年可兌換清單。</p></div></div>
-<section class="sec shelf first" id="stores"><div class="wrap"><div class="sec-h"><h2>2026 合作通路商品清單</h2><p>{e(CAMPAIGN["listNote"])}</p></div>{store_grid()}</div></section>
+<p class="lead">輸入商品名稱，一次查看 <span class="nb">7-ELEVEN、</span>全家、萊爾富、全聯、萬家福／樂家康的 2026 年兌換清單。</p></div></div>
+<section class="sec shelf first" id="stores"><div class="wrap"><div class="sec-h"><h2>2026 可兌換清單（已截止，留作備查）</h2><p>{e(CAMPAIGN["listNote"])}</p></div>{store_grid()}</div></section>
 {before_you_go()}
 <section class="sec nycard-home"><div class="wrap">{NEWYEAR}</div></section>
 <section class="sec shelf"><div class="wrap">{MANUAL_LINKS}</div></section>
@@ -290,13 +287,13 @@ home=f'''{home_notice()}<main id="main"><div class="hero" id="search"><div class
 <section class="sec shelf"><div class="wrap split"><div class="sec-h"><h2>大家可能在找</h2></div><nav class="links" aria-label="大家可能在找">{seo_links}</nav></div></section>
 <section class="sec last" id="faq"><div class="wrap split"><div class="sec-h"><h2>常見問題</h2></div><div class="faq">{faq_html}</div></div></section></main>'''
 scripts='<script src="/assets/data.js"></script><script src="/assets/official-data.js"></script><script src="/assets/manual-data.js"></script><script src="/assets/search-core.js"></script><script src="/assets/app.js" defer></script>'
-(PUB/'index.html').write_text(layout(CAMPAIGN['homeTitle'],f"{CAMPAIGN['nextTitle']}，{CAMPAIGN['rewardSummary']}。本站可搜尋 7-11、全家、萊爾富、全聯、萬家福／樂家康的 2026 年兌換清單，僅供參考。{CAMPAIGN['couponDeadline'] and CAMPAIGN['couponDeadline']+'。'}",'/',home,[home_schema,faq_schema],scripts),encoding='utf-8')
+(PUB/'index.html').write_text(layout(CAMPAIGN['homeTitle'],f"{CAMPAIGN['nextTitle']}，{CAMPAIGN['rewardSummary']}。{CLOSED_LINE}本站可搜尋 7-11、全家、萊爾富、全聯、萬家福／樂家康的 2026 年兌換清單，留作備查。",'/',home,[home_schema,faq_schema],scripts),encoding='utf-8')
 
 scanner=f'''<main id="main"><div class="hero tight"><div class="wrap">{CRUMB}<h1>對準條碼，嗶一下</h1><p class="lead">可掃常見 8、12、13 碼商品條碼，查詢 2026 年清單。掃不到時也能直接搜尋商品名稱。</p></div></div>
 <div class="wrap"><div class="camera-shell"><video muted playsinline></video><div class="camera-frame"><span></span></div><div class="camera-status" data-camera-status role="status">正在啟動相機…</div></div>
 <div class="code-form"><label for="code">也可以手動輸入條碼 <span class="note">輸入 8、12 或 13 碼</span></label><form data-manual-form><input id="code" data-manual-input inputmode="numeric" maxlength="13" autocomplete="off" aria-describedby="code-error"><button class="btn">查詢</button></form><p class="error" id="code-error" data-manual-error role="alert"></p></div></div>{list_notice()}
 <div class="wrap"><p class="note tail"><strong>掃不到也沒關係</strong><br>部分商品條碼仍在補充中，找不到時可直接改用商品名稱搜尋。</p></div></main>'''
-(PUB/'scan/index.html').write_text(layout('揮汗有禮掃條碼查商品｜2026 兌換商品掃描器','用手機相機掃常見商品條碼，查詢揮汗有禮六大合作通路的 2026 年兌換清單。'+STATUS_LINE,'/scan/',scanner,None,'<script src="https://unpkg.com/@zxing/browser@0.2.1"></script><script src="/assets/scanner.js" defer></script>'),encoding='utf-8')
+(PUB/'scan/index.html').write_text(layout('揮汗有禮掃條碼查商品｜2026 清單（已截止）',CLOSED_LINE+'用手機相機掃常見商品條碼，查詢揮汗有禮 2026 年六大合作通路的清單。'+NEXT_LINE,'/scan/',scanner,None,'<script src="https://unpkg.com/@zxing/browser@0.2.1"></script><script src="/assets/scanner.js" defer></script>'),encoding='utf-8')
 
 # 失敗說明直接寫在網頁裡，關閉 JavaScript 或檔案載入失敗時都看得到；程式能跑才先改成「正在查詢」。
 # 查詢程式不論成功、失敗或沒載入，DOMContentLoaded 時沒有結果標題就算失敗。href="" 會重新開啟同一個網址，保留條碼。
@@ -304,9 +301,9 @@ LOOKUP_WAIT='''<script>(function(){var m=document.getElementById("main"),r=docum
 m.className="asking";r.innerHTML='<p class="lead">正在查詢商品…</p>';
 setTimeout(function(){if(m.className=="asking"){m.className="slow";r.innerHTML='<p class="lead">網路比較慢，還在查詢。可以再等一下，或改用下面的方式。</p>'}},10000);
 document.addEventListener("DOMContentLoaded",function(){var ok=r.querySelector("h1");m.className=ok?"found":"";if(!ok)r.innerHTML=""})})()</script>'''
-lookup_body=f'''<main id="main"><div class="hero tight"><div class="wrap">{CRUMB}<div class="lookup"><div data-lookup-root></div>{LOOKUP_WAIT}<div class="failed"><h1>查詢沒有完成</h1><p class="lead">可能是網路不穩，商品資料沒有載入。這不代表商品不能兌換。</p><noscript><p class="lead">這個瀏覽器關閉了 JavaScript，請先開啟 JavaScript 再重新查詢。</p></noscript></div><p class="retry"><a class="scan" href="">重新查詢</a><a class="btn line" href="/#stores">直接看各通路清單</a></p></div></div></div>{list_notice()}<div class="wrap" data-lookup-detail></div></main>'''
+lookup_body=f'''<main id="main"><div class="hero tight"><div class="wrap">{CRUMB}<div class="lookup"><div data-lookup-root></div>{LOOKUP_WAIT}<div class="failed"><h1>查詢沒有完成</h1><p class="lead">可能是網路不穩，商品資料沒有載入。這不代表 2026 清單裡沒有這項商品。</p><noscript><p class="lead">這個瀏覽器關閉了 JavaScript，請先開啟 JavaScript 再重新查詢。</p></noscript></div><p class="retry"><a class="scan" href="">重新查詢</a><a class="btn line" href="/#stores">直接看各通路清單</a></p></div></div></div>{list_notice()}<div class="wrap" data-lookup-detail></div></main>'''
 lookup_scripts='<script src="/assets/data.js"></script><script src="/assets/official-data.js"></script><script src="/assets/barcodes.js"></script><script src="/assets/lookup.js" defer></script>'
-(PUB/'lookup/index.html').write_text(layout(f'揮汗有禮商品掃碼結果｜{LIST_LABEL}非官方查詢','掃描商品條碼後顯示六大合作通路的 2026 年揮汗有禮兌換清單。'+STATUS_LINE,'/lookup/',lookup_body,None,lookup_scripts,'noindex,follow'),encoding='utf-8')
+(PUB/'lookup/index.html').write_text(layout(f'揮汗有禮商品掃碼結果｜{LIST_LABEL}（已截止）非官方查詢',CLOSED_LINE+'掃描商品條碼後顯示 2026 年揮汗有禮六大合作通路的清單。'+NEXT_LINE,'/lookup/',lookup_body,None,lookup_scripts,'noindex,follow'),encoding='utf-8')
 
 def item_list(items):
     lis=[f'<li>{e(x)}</li>' for x in items]
@@ -324,12 +321,12 @@ for item in MANUAL['lookups']:
         else: label=CAMPAIGN['eligibleCategoryLabel']; short=''; detail='2026 年官方開放此類商品'; examples=''.join(f'<p class="note">例如：{e(x)}</p>' for x in r['examples'] if x)
         answers.append(f'<li><a href="#{key}">{I_YES}<b>{name}</b><em><span class="status-label">{e(label)}</span>{short}</em></a></li>')
         sections.append(f'<section class="st" id="{key}"><div class="st-h"><h2>{name}</h2><p>{e(detail)}</p></div>{item_list(r["items"])}{examples}{source_line(meta["source"])}</section>')
-    unknown_note='<p class="fine">「尚未確認」是目前沒有足夠資料確認，不代表 2026 年不能兌換。</p>' if unknown_sources else ''
+    unknown_note='<p class="fine">「尚未確認」是目前沒有足夠資料確認，不代表 2026 清單裡沒有。</p>' if unknown_sources else ''
     if unknown_sources: sections.append(f'<section class="st"><h2>尚未確認的通路</h2><ul class="src-list">{unknown_sources}</ul></section>')
-    title=f'揮汗有禮{item["name"]}可以換嗎？2026 年合作通路清單查詢'
-    desc=f'查詢 2026 揮汗有禮「{item["name"]}」在合作通路的可兌換品項，依官方清單整理。{STATUS_LINE}'
-    body=f'''<main id="main"><div class="hero"><div class="wrap">{CRUMB}<h1>{e(item['name'])}<br>2026 <span class="nb">哪裡</span><span class="nb">可以換？</span></h1><p class="lead">查看合作通路 2026 年清單中可確認的兌換品項。<span class="nb">{eligible} 個通路可確認，</span><span class="nb">{LIST_LABEL}整理 {e(CAT['updatedAt'])}。</span></p><ul class="answers">{''.join(answers)}</ul>{unknown_note}</div></div>{list_notice()}
-<div class="wrap">{PRODUCT_NEWYEAR}{''.join(sections)}<p class="note"><strong>提醒</strong><br>門市供應與實際結帳結果仍以現場 POS 為準。</p></div>
+    title=f'揮汗有禮{item["name"]}可以換嗎？2026 清單（已截止），2027 待公布'
+    desc=f'{CLOSED_LINE}查詢 2026 揮汗有禮清單裡的「{item["name"]}」品項，依官方清單整理，留作備查。{NEXT_LINE}'
+    body=f'''<main id="main">{list_notice()}<div class="hero"><div class="wrap">{CRUMB}<h1>{e(item['name'])}<br>2026 <span class="nb">當時哪裡</span><span class="nb">可以換？</span></h1><p class="lead">查看合作通路 2026 年清單中可確認的兌換品項。<span class="nb">{eligible} 個通路可確認，</span><span class="nb">{LIST_LABEL}整理 {e(CAT['updatedAt'])}。</span></p><ul class="answers">{''.join(answers)}</ul>{unknown_note}</div></div>
+<div class="wrap">{PRODUCT_NEWYEAR}{''.join(sections)}<p class="note"><strong>提醒</strong><br>以上是 2026 年清單，2027 年以官方公告為準。</p></div>
 <section class="sec shelf gap"><div class="wrap">{MANUAL_LINKS}<p class="more-scan"><a class="btn line" href="/scan/">{I_BAR}掃商品條碼</a></p></div></section></main>'''
     out=PUB/'product'/item['id']/'index.html'; out.parent.mkdir(parents=True,exist_ok=True); out.write_text(layout(title,desc,f'/product/{item["id"]}/',body,{"@context":"https://schema.org","@type":"WebPage","name":title,"url":f'{BASE}/product/{item["id"]}/'}),encoding='utf-8')
 
@@ -366,18 +363,19 @@ for key,meta in SHOWN.items():
     store=OFFICIAL[key]; d=PUB/meta['slug']; d.mkdir(parents=True,exist_ok=True); facts=FACTS[key]
     by_category=store['mode']=='category_rules'; unit='個類別' if by_category else '個品項'
     body_catalog=(render_rules if by_category else render_seven if key=='seven' else render_fixed)(store,facts['summary'])
-    title=f'揮汗有禮 {meta["name"]} 可換什麼？{LIST_LABEL}（依官方清單整理）＋掃碼'; desc=f'揮汗有禮 {meta["name"]} {LIST_LABEL}，依官方清單整理的可兌換商品／類別。{STATUS_LINE}'
+    # 標題保留「揮汗有禮＋店名＋可以換什麼」；7-ELEVEN 用大家搜尋的「7-11」。
+    name=' 7-11 ' if key=='seven' else meta['name']
+    title=f'揮汗有禮{name}可以換什麼？2026 清單（已截止），2027 待公布'
+    desc=f'揮汗有禮 {meta["name"]} {LIST_LABEL}，依官方清單整理的商品／類別，留作備查。'
     if key=='family':
-        title=f"揮汗有禮全家可以換什麼？{LIST_LABEL}：Let's Café、厚奶拿鐵、FMC"
-        desc=f"揮汗有禮全家 {LIST_LABEL}共 {store['officialTotal']} 項：Let's Café 美式／拿鐵／厚奶拿鐵、Let's Tea、FMC 無糖茶與天然水、茶葉蛋、地瓜、雞胸肉餐盒等，依官方清單整理。{STATUS_LINE}"
+        desc=f"揮汗有禮全家 {LIST_LABEL}共 {store['officialTotal']} 項：Let's Café 美式／拿鐵／厚奶拿鐵、Let's Tea、FMC 無糖茶與天然水、茶葉蛋、地瓜、雞胸肉餐盒等，依官方清單整理。"
     elif key=='pxmart':
-        title=f"揮汗有禮全聯可以換什麼？{LIST_LABEL}：{store['officialCategoryCount']} 類＋商品例子"
-        desc=f"揮汗有禮全聯 {LIST_LABEL}共 {store['officialCategoryCount']} 類：鮮乳、豆漿、洗選蛋、無糖優酪乳、希臘優格、燕麥片、成人奶粉、雞精、維他命、堅果等，依官方清單整理並附商品例子。{STATUS_LINE}"
+        desc=f"揮汗有禮全聯 {LIST_LABEL}共 {store['officialCategoryCount']} 類：鮮乳、豆漿、洗選蛋、無糖優酪乳、希臘優格、燕麥片、成人奶粉、雞精、維他命、堅果等，依官方清單整理並附商品例子。"
     elif key=='hilife':
-        title=f"揮汗有禮萊爾富可以換什麼？{LIST_LABEL}：{store['officialTotal']} 項＋加碼 {store['bonusTotal']} 項"
-        desc=f"揮汗有禮萊爾富 {LIST_LABEL}共 {store['officialTotal']} 項，另有加碼 {store['bonusTotal']} 項：咖啡、果昔、鮮乳、豆漿、礦泉水、果蔬汁、雞胸肉、茶葉蛋等，依官方清單整理。{STATUS_LINE}"
-    page=f'''<main id="main"><div class="hero"><div class="wrap">{CRUMB}<p class="kicker">揮汗有禮可換什麼？</p><h1>{e(meta['name'])}<br>{LIST_LABEL}</h1><p class="lead"><strong>{e(facts['count'])}</strong>，可折 {ALLOWANCE[meta['name']]['amount']} 元</p>
-<label class="find-label" for="f">在這份清單裡找</label><div class="find" role="search"><input id="f" data-list-filter data-unit="{unit}" type="search" autocomplete="off" placeholder="例如：{'鮮乳' if by_category else '拿鐵'}">{SCAN_LINK}</div><p class="count-line" data-filter-count role="status"></p></div></div>{list_notice()}
+        desc=f"揮汗有禮萊爾富 {LIST_LABEL}共 {store['officialTotal']} 項，另有加碼 {store['bonusTotal']} 項：咖啡、果昔、鮮乳、豆漿、礦泉水、果蔬汁、雞胸肉、茶葉蛋等，依官方清單整理。"
+    desc=CLOSED_LINE+desc+NEXT_LINE
+    page=f'''<main id="main">{list_notice()}<div class="hero"><div class="wrap">{CRUMB}<p class="kicker">揮汗有禮可換什麼？</p><h1>{e(meta['name'])}<br>{LIST_LABEL}</h1><p class="lead"><strong>{e(facts['count'])}</strong>，2026 年可折 {ALLOWANCE[meta['name']]['amount']} 元（已截止）</p>
+<label class="find-label" for="f">在這份清單裡找</label><div class="find" role="search"><input id="f" data-list-filter data-unit="{unit}" type="search" autocomplete="off" placeholder="例如：{'鮮乳' if by_category else '拿鐵'}">{SCAN_LINK}</div><p class="count-line" data-filter-count role="status"></p></div></div>
 <div class="wrap list">{body_catalog}{source_line(store['source'])}</div>
 <section class="sec shelf gap"><div class="wrap"><div class="sec-h"><h2>看其他通路</h2>{YEAR_TAG}</div>{store_grid(key)}</div></section></main>'''
     (d/'index.html').write_text(layout(title,desc,f'/{meta["slug"]}/',page,{"@context":"https://schema.org","@type":"WebPage","name":title,"url":f'{BASE}/{meta["slug"]}/'},'<script src="/assets/search-core.js"></script><script src="/assets/store.js" defer></script>'),encoding='utf-8')

@@ -62,19 +62,19 @@ for item in items:
         )
     cards.append(
         f'''<article class="pick" data-recommendation-card data-id="{e(item['id'])}" data-store="{e(item['storeKey'])}" data-store-name="{e(item['store'])}" data-title="{e(item['title'])}" data-extra="{extra}" data-has-photo="{'1' if item.get('image') else '0'}">
-<div class="pay{extra_class}"><strong>{extra_label}</strong><span>{'剛好折完' if extra == 0 else '補差額'}</span></div>
+<div class="pay{extra_class}"><strong>{extra_label}</strong><span>{'當時剛好折完' if extra == 0 else '當時補差額'}</span></div>
 <div class="body">{media}<p class="where">{e(item['store'])}</p><h3>{e(item['title'])}</h3><ul>{lines}</ul>
-<p class="sum">可折額度 {int(item['allowance'])} 元，商品總額 {int(item['total'])} 元</p>
+<p class="sum">2026 年可折 {int(item['allowance'])} 元（已截止），當時商品總額 {int(item['total'])} 元</p>
 <a data-recommendation-link href="{e(item['link'])}">{e(item['linkLabel'])}<span aria-hidden="true"> →</span></a></div>
 </article>'''
     )
 
 section = f'''<section class="sec" data-recommendations><div class="wrap">
-<div class="sec-h"><h2>2026 年 50 元怎麼換最划算？</h2><p>2026 加碼券的網友實際兌換組合，直接看要補多少。<span class="nb">7-ELEVEN、</span>全家可折 55 元，萊爾富可折 60 元。</p></div>
+<div class="sec-h"><h2>2026 年 <span class="nb">50 元</span>怎麼換最划算？<span class="nb">（已截止）</span></h2><p>活動已經結束，以下是 2026 年網友回報的兌換組合和當時要補的金額，留作備查。當時 <span class="nb">7-ELEVEN、</span>全家可折 55 元，萊爾富可折 60 元。</p></div>
 <div class="chips" role="group" aria-label="篩選推薦通路">{filter_html}</div>
 <div class="picks">{''.join(cards)}</div>
 <div class="recommendation-empty" data-recommendation-empty>目前這個通路還沒有網友推薦組合。</div>
-<p class="note tail">2026 年網友回報整理（{e(DATA['updatedAt'])}）。價格、促銷、庫存與門市狀況可能不同，實際可兌換品項與補差額仍以官方公告及現場 POS 為準。</p>
+<p class="note tail">2026 年網友回報整理（{e(DATA['updatedAt'])}）。價格、促銷和庫存是當時的狀況，現在可能不同。</p>
 </div></section>'''
 
 index = PUB / 'index.html'

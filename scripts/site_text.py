@@ -8,8 +8,8 @@ import json, pathlib, re
 DATA = pathlib.Path(__file__).resolve().parents[1] / 'data'
 # 常見問題要跟著狀態改答案時，在該狀態加 faqAnswers：{"題目": "新答案"}。
 # 每個狀態都要寫齊這些欄位。MAY_BE_EMPTY 裡的欄位不需要顯示時填空字串。
-PHASE_FIELDS = ('homeTitle', 'nextTitle', 'listNote', 'couponDeadline', 'couponShort', 'couponReminder', 'nextListStatus')
-MAY_BE_EMPTY = ('couponDeadline', 'couponShort', 'couponReminder', 'nextListStatus')
+PHASE_FIELDS = ('homeTitle', 'nextTitle', 'listNote', 'couponClosed', 'couponExpired', 'archiveNote', 'nextListStatus')
+MAY_BE_EMPTY = ('couponClosed', 'couponExpired', 'archiveNote', 'nextListStatus')
 
 
 def _read(name):

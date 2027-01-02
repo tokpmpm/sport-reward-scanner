@@ -6,7 +6,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 PUB = ROOT / 'public'
 CAMPAIGN = load_campaign()
 GUIDE = load_guide()
-DEADLINE = CAMPAIGN['couponDeadline']
+CLOSED = CAMPAIGN['couponClosed']
 errors = []
 
 
@@ -26,12 +26,12 @@ def visible(text):
 
 home = read('index.html')
 home_text = visible(home)
-for phrase in (CAMPAIGN['nextTitle'], CAMPAIGN['listNote'], CAMPAIGN['rewardSummary'], CAMPAIGN['nextLinkLabel'], DEADLINE, CAMPAIGN['couponShort'], CAMPAIGN['couponReminder']):
+for phrase in (CAMPAIGN['nextTitle'], CAMPAIGN['listNote'], CAMPAIGN['rewardSummary'], CAMPAIGN['nextLinkLabel'], CAMPAIGN['couponExpired'], '已截止，留作備查'):
     check(phrase in home_text, f'首頁缺少：{phrase}')
-check('萬家福／樂家康的 2026 年可兌換清單' in home_text, '首頁通路合併文字沒有套用')
+check('萬家福／樂家康的 2026 年兌換清單' in home_text, '首頁通路合併文字沒有套用')
 check(f'href="{CAMPAIGN["nextPath"]}"' in home, '首頁沒有 2027 頁連結')
 
-HOME_TITLE = '揮汗有禮可以換什麼？2026 兌換清單：7-11、全家、萊爾富、全聯｜2027 運動幣 1/18 開跑'
+HOME_TITLE = '揮汗有禮可以換什麼？2027 年 1/18 開跑、通路待公布｜附 2026 兌換清單'
 for tag in (f'<title>{HOME_TITLE}</title>', f'property="og:title" content="{HOME_TITLE}"', f'name="twitter:title" content="{HOME_TITLE}"'):
     check(tag in home, f'首頁標題不符：{tag}')
 for m in re.finditer(r'可領 50 元運動幣', home):
@@ -48,13 +48,20 @@ stores = ['7-eleven', 'familymart', 'hilife', 'pxmart', 'wanjiafu']
 products = sorted(p.parent.name for p in (PUB / 'product').glob('*/index.html'))
 for rel in [f'{s}/index.html' for s in stores] + [f'product/{p}/index.html' for p in products] + ['lookup/index.html', 'scan/index.html']:
     text = visible(read(rel))
-    check(DEADLINE in text, f'{rel} 缺少加碼券期限')
-    check(CAMPAIGN['couponReminder'] in text, f'{rel} 缺少加碼券使用提醒')
-    check(CAMPAIGN['couponShort'] in text, f'{rel} 缺少簡訊驗證短提醒')
+    check(text.count(CLOSED) == 1, f'{rel} 的「{CLOSED}」要剛好出現一次')
+    check(CAMPAIGN['archiveNote'] in text, f'{rel} 缺少備查說明')
     check(CAMPAIGN['nextListStatus'] in text, f'{rel} 缺少 2027 清單狀態')
 for s in stores:
     title = re.search(r'<title>(.*?)</title>', read(f'{s}/index.html')).group(1)
-    check(CAMPAIGN['listLabel'] in title, f'{s} 標題沒有標明清單年份')
+    name = ' 7-11 ' if s == '7-eleven' else ''
+    check(title.startswith(f'揮汗有禮{name}') and '可以換什麼？2026 清單（已截止），2027 待公布' in title, f'{s} 標題不符：{title}')
+for rel in ['index.html', 'scan/index.html', 'lookup/index.html'] + [f'{s}/index.html' for s in stores] + [f'product/{p}/index.html' for p in products]:
+    desc = re.search(r'<meta name="description" content="([^"]*)"', read(rel)).group(1)
+    check(desc.count(CLOSED) == 1, f'{rel} 搜尋說明沒有寫明已截止')
+# 金額要看得出是 2026 年、已截止或當時的事。
+for path in PUB.rglob('index.html'):
+    for m in re.finditer(r'[^。\n]*可折 \d+ 元[^。\n]*', visible(path.read_text(encoding='utf-8'))):
+        check('2026 年可折' in m.group(0) and '已截止' in m.group(0) or '當時' in m.group(0), f'{path.relative_to(PUB)} 的金額沒標明已截止：{m.group(0)}')
 for p in products:
     labels = re.findall(r'<span class="status-label">([^<]+)</span>', read(f'product/{p}/index.html'))
     allowed = {CAMPAIGN['eligibleLabel'], CAMPAIGN['eligibleCategoryLabel'], '尚未確認'}
@@ -130,7 +137,7 @@ data = json.loads(read('assets/data.js')[len('window.SPORT_DATA='):-1])
 check(data.get('campaign') == CAMPAIGN, '掃碼結果使用的活動文字和 campaign.json 不一致')
 
 # 沒有年份的舊說法：1/1 之後會誤導，任何頁面都不應再出現。
-STALE = ['加碼券 12/31', '加碼券須於', '完整官方清單', '將於 115 年 12 月 31 日前', '運動幣發放時間與適用範圍將', '領用完畢', '許可資格的外籍', '全聯兌換清單｜', '{verifiedAt}', '{rewardSummary}']
+STALE = ['加碼券 12/31', '加碼券須於', '完整官方清單', '將於 115 年 12 月 31 日前', '運動幣發放時間與適用範圍將', '領用完畢', '許可資格的外籍', '用 2026 加碼券前', '要一次折抵完', '在使用期限內', '2026/12/25', '不能兌換', '不能換', '全聯兌換清單｜', '{verifiedAt}', '{rewardSummary}']
 for path in list(PUB.rglob('*.html')) + list((PUB / 'assets').glob('*.js')):
     text = path.read_text(encoding='utf-8')
     for phrase in STALE:
