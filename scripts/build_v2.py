@@ -92,15 +92,14 @@ def campaign_link(css=''):
     cls=f' class="{css}"' if css else ''
     return f'<a{cls} href="{CAMPAIGN["nextPath"]}">{e(CAMPAIGN["nextLinkLabel"])}</a>'
 
-def home_notice():
-    expired=f'<p class="expiry">{e(CAMPAIGN["couponExpired"])}</p>' if CAMPAIGN['couponExpired'] else ''
-    return ('<section class="notice on-ink" aria-label="2027 開跑與 2026 加碼券已截止"><div class="wrap">'
-            f'<div><h2>{e(CAMPAIGN["nextTitle"])}</h2>{expired}</div>{campaign_link("btn")}</div></section>')
-
-def before_you_go():
-    """首頁的 2027 參加說明：放在通路清單後面，才不會把搜尋推走。"""
-    return ('<section class="sec" id="before-use"><div class="wrap"><div class="sec-h"><h2>2027 參加前先看</h2></div>'
-            f'<div class="brief"><div><h3>{e(CAMPAIGN["nextTitle"])}</h3><p>{e(CAMPAIGN["rewardSummary"])}。</p>{campaign_link()}</div></div></div></section>')
+def home_hero():
+    """首頁第一眼：2027 開跑和三個入口。日期直接寫出來，過了那天也不會變成錯的。"""
+    head_text,sep,day=CAMPAIGN['nextTitle'].partition(' 1/')
+    title=f'<span class="nb">{e(head_text)}</span> <br><span class="nb">1/{e(day)}</span>' if sep else e(head_text)
+    doors=[(CAMPAIGN['nextPath'],'2027 怎麼參加',''),('/500/','抽中 500 元運動幣？','1/18 上午 10 點起領'),(CAMPAIGN['nextPath']+'#where','2027 哪裡可以換？','官方還沒公布')]
+    links=''.join(f'<a class="entry{" main" if i==0 else ""}" href="{h}"><span><b>{e(t)}</b>{f"<small>{e(s)}</small>" if s else ""}</span>{I_NEXT}</a>' for i,(h,t,s) in enumerate(doors))
+    return (f'<div class="hero high"><div class="wrap"><h1>{title}</h1><p class="lead">每週完成一項指定運動任務並上傳紀錄，<span class="nb">通過審查可領 50 元運動幣</span><span class="nb">（每季限量 200 萬份，發完為止）</span></p>'
+            f'<div class="entries">{links}</div></div></div>')
 
 def list_notice():
     closed,archive,status=CAMPAIGN['couponClosed'],CAMPAIGN['archiveNote'],CAMPAIGN['nextListStatus']
@@ -118,9 +117,9 @@ def footer():
     return f'''<footer class="foot"><div class="wrap"><strong>本站不是運動部官方網站。</strong><br>兌換資料依「揮汗有禮」活動公開資訊整理，{LIST_LABEL}最後整理：{CAT['updatedAt']}。清單僅供參考，活動規則與商品以官方公告為準。<nav aria-label="頁尾">{links}</nav></div></footer>'''
 
 def jsonld(obj): return '<script type="application/ld+json">'+json.dumps(obj,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')+'</script>'
-def layout(title,desc,path,body,schema=None,scripts='',robots='index,follow,max-image-preview:large'):
+def layout(title,desc,path,body,schema=None,scripts='',robots='index,follow,max-image-preview:large',foot=None):
     extra=jsonld(schema) if schema else ''
-    return head(title,desc,path,extra,robots)+header()+body+footer()+scripts+'</body></html>'
+    return head(title,desc,path,extra,robots)+header()+body+(foot or footer())+scripts+'</body></html>'
 
 
 def all_fixed_groups(store):
@@ -243,13 +242,16 @@ def store_facts(key):
     return {'count':f"{store['officialTotal']} 項官方列示",'summary':f"2026 年官方清單共 {store['officialTotal']} 項列示；{merged}"}
 FACTS={k:store_facts(k) for k in SHOWN}
 
-def store_grid(skip=None):
+def store_grid(skip=None,order=None,amounts=True):
     cards=''
-    for k,m in SHOWN.items():
+    for k in order or SHOWN:
         if k==skip: continue
-        allow=ALLOWANCE[m['name']]
-        cards+=f'<a class="store" href="/{m["slug"]}/"><b>{e(m["name"])}{I_NEXT}</b><span>{e(FACTS[k]["count"])}</span><span title="{e(allow["note"])}">2026 年可折 {allow["amount"]} 元（已截止）</span></a>'
+        m=SHOWN[k]; allow=ALLOWANCE[m['name']]
+        amount=f'<span title="{e(allow["note"])}">2026 年可折 {allow["amount"]} 元（已截止）</span>' if amounts else ''
+        cards+=f'<a class="store" href="/{m["slug"]}/"><b>{e(m["name"])}{I_NEXT}</b><span>{e(FACTS[k]["count"])}</span>{amount}</a>'
     return f'<div class="stores{"" if skip else " five"}">{cards}</div>'
+# 首頁照瀏覽量排序。
+HOME_ORDER=('hilife','seven','pxmart','family','wanjiafu')
 
 SEO_LINKS=[('/2027/','2027 揮汗有禮怎麼參加？'),('/7-eleven/','2026 揮汗有禮 7-11 可換什麼？'),('/familymart/','2026 揮汗有禮全家可換什麼？'),('/hilife/','2026 揮汗有禮萊爾富兌換商品'),('/product/tea-egg/','2026 揮汗有禮茶葉蛋可以換嗎？')]
 seo_links=''.join(f'<a href="{h}">{t}{I_NEXT}</a>' for h,t in SEO_LINKS)
@@ -274,13 +276,11 @@ faq_html=''.join(f'<details{" open" if i==0 else ""}><summary>{e(q)}</summary><p
 home_schema={"@context":"https://schema.org","@type":"WebApplication","name":"揮汗有禮商品查詢","url":BASE+'/',"applicationCategory":"UtilitiesApplication","operatingSystem":"Any"}
 
 # app.js 只有在搜尋資料都齊全時才設定 SPORT_SEARCH_READY。沒設定就顯示說明並停用輸入框，避免沒反應，也避免統計程式送出 0 筆。
-SEARCH_OFF_TEXT='搜尋暫時無法使用，請直接點下面的通路看清單。'
+SEARCH_OFF_TEXT='搜尋暫時無法使用，請直接點上面的通路看清單。'
 SEARCH_OFF=f'''<p class="off" data-search-off role="alert" hidden>{SEARCH_OFF_TEXT}</p><noscript><p class="off">{SEARCH_OFF_TEXT}</p></noscript><script>document.addEventListener("DOMContentLoaded",function(){{if(window.SPORT_SEARCH_READY)return;document.querySelector("[data-search-off]").hidden=false;document.querySelector("[data-product-search]").disabled=true}})</script>'''
-home=f'''{home_notice()}<main id="main"><div class="hero" id="search"><div class="wrap"><h1><span class="nb">揮汗有禮，</span><span class="nb">搜商品</span><br><span class="nb">查 2026</span> <span class="nb">兌換清單</span></h1>
-<label class="find-label" for="q">搜尋商品</label><div class="find" role="search"><input id="q" data-product-search type="search" autocomplete="off" placeholder="例如：拿鐵">{SCAN_LINK}<div class="results" data-search-results></div></div>{SEARCH_OFF}<p class="sr" role="status" data-search-status></p>
-<p class="lead">輸入商品名稱，一次查看 <span class="nb">7-ELEVEN、</span>全家、萊爾富、全聯、萬家福／樂家康的 2026 年兌換清單。</p></div></div>
-<section class="sec shelf first" id="stores"><div class="wrap"><div class="sec-h"><h2>2026 可兌換清單（已截止，留作備查）</h2><p>{e(CAMPAIGN["listNote"])}</p></div>{store_grid()}</div></section>
-{before_you_go()}
+home=f'''<main id="main">{home_hero()}
+<section class="sec shelf first" id="stores"><div class="wrap"><div class="sec-h"><h2>2026 可兌換清單</h2><span class="year">已截止，留作備查</span><p>{e(CAMPAIGN["couponExpired"])}</p></div>{store_grid(order=HOME_ORDER,amounts=False)}
+<div id="search"><label class="find-label" for="q">搜尋商品</label><div class="find" role="search"><input id="q" data-product-search type="search" autocomplete="off" placeholder="例如：拿鐵">{SCAN_LINK}<div class="results" data-search-results></div></div>{SEARCH_OFF}<p class="sr" role="status" data-search-status></p></div></div></section>
 <section class="sec nycard-home"><div class="wrap">{NEWYEAR}</div></section>
 <section class="sec shelf"><div class="wrap">{MANUAL_LINKS}</div></section>
 <!--recommendations-->
@@ -411,7 +411,7 @@ def view_certs(s):
         n=int(weeks.split(' ')[0]); lis+=f'<li><b>{e(name)}　{e(weeks)}</b><div class="weeks" aria-hidden="true">{"<i class=on></i>"*n}{"<i></i>"*(12-n)}</div></li>'
     return f'<p>{e(s["rows"][0][1])}：</p><ul class="certs">{lis}</ul>'+dots(s['notes'])
 def view_versus(s):
-    return '<dl class="versus">'+''.join('<div><dt>{}</dt><dd>{}</dd></div>'.format(*map(e,x.split('：',1))) for x in s['notes'])+'</dl>'
+    return '<dl class="versus">'+''.join('<div><dt>{}</dt><dd>{}</dd></div>'.format(*map(e,x.split('：',1))) for x in s['notes'])+'</dl><p class="cta"><a href="/500/">500 元運動幣怎麼領、怎麼用？</a></p>'
 def view_todo(s):
     return f'<p>{e(s["notes"][0])}</p><ul class="todo">'+''.join(f'<li>{e(x)}</li>' for x in s['notes'][1:])+'</ul>'
 VIEWS={'text':lambda s:paragraphs(s['notes']),'dots':lambda s:dots(s['notes']),'tasks':view_tasks,'coin':view_coin,'seasons':view_seasons,'certs':view_certs,'versus':view_versus,'todo':view_todo}
@@ -426,6 +426,23 @@ guide_url=BASE+CAMPAIGN['nextPath']
 guide_dir=PUB/'2027'; guide_dir.mkdir(parents=True,exist_ok=True)
 (guide_dir/'index.html').write_text(layout(GUIDE['title'],GUIDE['description'],CAMPAIGN['nextPath'],guide,{"@context":"https://schema.org","@type":"WebPage","name":GUIDE['title'],"url":guide_url,"dateModified":CAMPAIGN['siteUpdatedAt']}),encoding='utf-8')
 
+# 500 元運動幣頁：內容照運動部 2026-12-22 新聞稿與活動官網。官方沒公布的逐項列出。
+# 頁尾不列 2026 通路，避免被看成 500 元幣可用的店家。
+COIN_TITLE='揮汗有禮 500 元運動幣怎麼領、怎麼用？2027/1/18 起領取'
+COIN_DESC=f'2026 延續活動拿到金級證書，且身分證末兩碼中籤的人，2027/1/18 上午 10 點起到活動官網領 500 元運動幣，6/30 前完成領用。截至 {CAMPAIGN["verifiedAt"]}，合作店家名單尚未公布。非官方整理。'
+ids=''.join(f'<li>{n}</li>' for n in ('07','09','13','29','41','47','55','75','80'))
+unknown=''.join(f'<li>{x}</li>' for x in ('能不能分次','能不能找零','能不能和 50 元幣一起用','6/30 前只要領到，還是也要花完'))
+coin=f'''<main id="main" class="y27"><div class="hero on-ink"><div class="wrap">{CRUMB}<h1><span class="nb">500 元運動幣</span><br><span class="nb">怎麼領、</span><span class="nb">怎麼用？</span></h1></div></div>
+<div class="wrap facts">
+<section class="part"><h2>誰有</h2><p>2026 延續活動拿到金級證書，<span class="nb">而且身分證末兩碼是：</span></p><ul class="ids">{ids}</ul></section>
+<section class="part"><h2>什麼時候領</h2><dl class="when"><div><dt>開始</dt><dd><b><span class="nb">2027/1/18（一）</span><span class="nb">上午 10 點起</span></b>到活動官網登入領取</dd></div><div class="due"><dt>期限</dt><dd><b><span class="nb">6/30 前</span><span class="nb">完成領用</span></b>逾期失效</dd></div></dl><a class="btn" href="{GOV}" target="_blank" rel="noreferrer">到活動官網 ↗</a></section>
+<section class="part"><h2>用在哪裡</h2><p>官網只寫「合作店家」，<span class="nb">還沒公告店家名單。</span></p><div class="open"><h3>這些也還沒公布</h3><ul>{unknown}</ul></div></section>
+<section class="part"><h2>和 50 元幣不同</h2><dl class="versus"><div><dt>500 元運動幣</dt><dd>2026 延續活動抽籤，抽中才有</dd></div><div><dt>50 元運動幣</dt><dd>2027 年每週做任務領的，<span class="nb">不用抽籤，每季限量</span></dd></div></dl><a class="btn line" href="{CAMPAIGN["nextPath"]}">2027 怎麼參加</a></section>
+</div></main>'''
+coin_foot=f'''<footer class="foot"><div class="wrap"><strong>本站不是運動部官方網站。</strong><br>資料來自運動部 2026/12/22 新聞稿和活動官網，{CAMPAIGN["verifiedAt"]} 查看。<nav aria-label="頁尾"><a href="{GOV}" target="_blank" rel="noreferrer">運動部官方活動頁 ↗</a></nav></div></footer>'''
+(PUB/'500').mkdir(parents=True,exist_ok=True)
+(PUB/'500/index.html').write_text(layout(COIN_TITLE,COIN_DESC,'/500/',coin,{"@context":"https://schema.org","@type":"WebPage","name":COIN_TITLE,"url":f'{BASE}/500/',"dateModified":CAMPAIGN['siteUpdatedAt']},foot=coin_foot),encoding='utf-8')
+
 # Internal QA page: kept for maintenance, but hidden from navigation/search engines.
 qa_names={'seven':'7-ELEVEN','family':'全家','hilife':'萊爾富','pxmart':'全聯','wanjiafu':'萬家福','lejiakang':'樂家康'}
 qa_rows=[]
@@ -436,7 +453,7 @@ status_dir=PUB/'data-status'; status_dir.mkdir(parents=True,exist_ok=True); (sta
 
 report={'updatedAt':CAT['updatedAt'],'stores':QA,'manualLookups':MANUAL_QA,'manualLookupCount':len(MANUAL['lookups']),'barcodes':BARCODE_QA}
 (PUB/'qa-report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
-urls=['/',CAMPAIGN['nextPath'],'/scan/']+[f'/{s["slug"]}/' for s in SHOWN.values()]+[f'/product/{x["id"]}/' for x in MANUAL['lookups']]
+urls=['/',CAMPAIGN['nextPath'],'/500/','/scan/']+[f'/{s["slug"]}/' for s in SHOWN.values()]+[f'/product/{x["id"]}/' for x in MANUAL['lookups']]
 (PUB/'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n',encoding='utf-8')
 (PUB/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{BASE}{u}</loc><lastmod>{CAMPAIGN["siteUpdatedAt"]}</lastmod></url>' for u in urls)+'\n</urlset>',encoding='utf-8')
 (PUB/'manifest.webmanifest').write_text(json.dumps({"name":"揮汗有禮商品查詢","short_name":"揮汗查詢","start_url":"/","display":"standalone","background_color":"#ffffff","theme_color":"#d6f24a"},ensure_ascii=False),encoding='utf-8')

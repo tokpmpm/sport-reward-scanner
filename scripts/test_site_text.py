@@ -26,16 +26,22 @@ def visible(text):
 
 home = read('index.html')
 home_text = visible(home)
-for phrase in (CAMPAIGN['nextTitle'], CAMPAIGN['listNote'], CAMPAIGN['rewardSummary'], CAMPAIGN['nextLinkLabel'], CAMPAIGN['couponExpired'], '已截止，留作備查'):
+LEAD = '每週完成一項指定運動任務並上傳紀錄，通過審查可領 50 元運動幣（每季限量 200 萬份，發完為止）'
+for phrase in (CAMPAIGN['nextTitle'], LEAD, CAMPAIGN['couponExpired'], '已截止，留作備查'):
     check(phrase in home_text, f'首頁缺少：{phrase}')
-check('萬家福／樂家康的 2026 年兌換清單' in home_text, '首頁通路合併文字沒有套用')
-check(f'href="{CAMPAIGN["nextPath"]}"' in home, '首頁沒有 2027 頁連結')
+main = re.search(r'(?s)<main.*</main>', home).group(0)
+entries = [(h, visible(x)) for h, x in re.findall(r'(?s)<a class="entry[^"]*" href="([^"]+)">(.*?)</a>', main)]
+check(entries == [('/2027/', '2027 怎麼參加'), ('/500/', '抽中 500 元運動幣？1/18 上午 10 點起領'), ('/2027/#where', '2027 哪裡可以換？官方還沒公布')], f'首頁三個入口不符：{entries}')
+order = [main.find(x) for x in ('<h1', 'class="entries"', 'class="stores', 'id="search"', 'class="nycard', '沒有條碼／不好掃', 'data-recommendations', '大家可能在找', 'id="faq"')]
+check(-1 not in order and order == sorted(order), f'首頁區塊順序不符：{order}')
+check('/scan/' in main[order[3]:order[4]], '掃條碼要和搜尋放在一起')
 
 HOME_TITLE = '揮汗有禮可以換什麼？2027 年 1/18 開跑、通路待公布｜附 2026 兌換清單'
 for tag in (f'<title>{HOME_TITLE}</title>', f'property="og:title" content="{HOME_TITLE}"', f'name="twitter:title" content="{HOME_TITLE}"'):
     check(tag in home, f'首頁標題不符：{tag}')
-for m in re.finditer(r'可領 50 元運動幣', home):
-    check(home.startswith('，每季限量，發完為止', m.end()), '首頁有 50 元運動幣沒有註明每季限量')
+plain = re.sub(r'</?span[^>]*>', '', home)
+for m in re.finditer(r'可領 50 元運動幣', plain):
+    check(plain.startswith(('，每季限量，發完為止', '（每季限量 200 萬份，發完為止）'), m.end()), '首頁有 50 元運動幣沒有註明每季限量')
 
 schemas = [json.loads(x) for x in re.findall(r'(?s)<script type="application/ld\+json">(.*?)</script>', home)]
 schemas = [y for x in schemas for y in (x if isinstance(x, list) else [x])]
@@ -80,7 +86,11 @@ check('/2027/</loc>' in read('sitemap.xml'), 'sitemap 缺少 2027 頁')
 # 通路卡的數字要和通路頁一致，也要對得到官方清單。
 official = {s: json.loads((ROOT / f'data/official/{k}.json').read_text(encoding='utf-8')) for s, k in zip(stores, ('seven', 'family', 'hilife', 'pxmart', 'wanjiafu'))}
 cards = dict(re.findall(r'<a class="store" href="/([^/"]+)/"><b>.*?</b><span>([^<]+)</span>', home))
-check(list(cards) == stores, '首頁通路卡缺漏或順序不符')
+check(list(cards) == ['hilife', '7-eleven', 'pxmart', 'familymart', 'wanjiafu'], '首頁通路卡缺漏或順序不符')
+check('可折' not in ''.join(re.findall(r'(?s)<a class="store".*?</a>', home)), '首頁通路卡不再顯示可折金額')
+for s in stores:
+    others = re.findall(r'<a class="store" href="/([^/"]+)/">.*?2026 年可折 \d+ 元（已截止）', read(f'{s}/index.html'))
+    check(others == [x for x in stores if x != s], f'{s} 的「看其他通路」被改到了：{others}')
 for s in stores:
     page, store = read(f'{s}/index.html'), official[s]
     check(f'<strong>{cards.get(s)}</strong>' in page, f'{s} 通路卡和通路頁的數字不一致')
@@ -91,6 +101,30 @@ for s in stores:
             block = re.search(rf'id="{prefix}-{i}".*?</(?:details|article)>', page, re.S)
             shown_items = [html.unescape(x) for x in re.findall(r'<li>(.*?)</li>', block.group(0))] if block else []
             check(block and html.escape(cat['name']) in block.group(0) and shown_items == list(dict.fromkeys(cat.get('items', []))), f'{s} 的 {prefix}-{i} 品項不符')
+
+# 500 元運動幣頁：期望值照運動部公布內容寫死，不從建置資料取。
+coin_path = PUB / '500/index.html'
+coin = coin_path.read_text(encoding='utf-8') if coin_path.exists() else ''
+coin_text = visible(coin)
+check(coin, '沒有 /500/ 頁')
+check(re.findall(r'<li>(\d\d)</li>', coin) == ['07', '09', '13', '29', '41', '47', '55', '75', '80'], '/500/ 末兩碼不符')
+for phrase in ('500 元運動幣怎麼領、怎麼用？', '2026 延續活動拿到金級證書，而且身分證末兩碼是', '2027/1/18（一）上午 10 點起', '到活動官網登入領取', '6/30 前完成領用', '逾期失效', '官網只寫「合作店家」，還沒公告店家名單。', '能不能分次', '能不能找零', '能不能和 50 元幣一起用', '6/30 前只要領到，還是也要花完', '不用抽籤，每季限量', '本站不是運動部官方網站', '2027/1/2 查看'):
+    check(phrase in coin_text, f'/500/ 缺少：{phrase}')
+for name in ('7-ELEVEN', '7-11', '全家', '萊爾富', 'OKmart', '全聯', '萬家福', '樂家康', '美廉社', '美聯社', '添裝備', '看比賽', '現在可以領', '即將'):
+    check(name not in coin, f'/500/ 不可出現：{name}')
+COIN_TITLE = '揮汗有禮 500 元運動幣怎麼領、怎麼用？2027/1/18 起領取'
+check(f'<title>{COIN_TITLE}</title>' in coin, '/500/ 標題不符')
+check('<link rel="canonical" href="https://sport.meshthings.com/500/">' in coin, '/500/ canonical 不符')
+desc = re.search(r'<meta name="description" content="([^"]*)"', coin)
+check(desc and all(x in desc.group(1) for x in ('金級證書', '末兩碼', '1/18', '6/30')), '/500/ 搜尋說明不符')
+check('G-VZ2E4RJMB7' in coin and 'ca-pub-9747455231872729' in coin, '/500/ 缺少統計或廣告程式')
+check('<loc>https://sport.meshthings.com/500/</loc>' in read('sitemap.xml'), 'sitemap 缺少 /500/')
+where = re.search(r'(?s)<section class="part" id="where">(.*?)</section>', guide)
+check(where and '合作通路名單尚未公布' in where.group(1), '/2027/ 缺少「合作通路名單尚未公布」段落')
+diff = re.search(r'(?s)<section class="part" id="diff">(.*?)</section>', guide)
+check(diff and 'href="/500/"' in diff.group(1), '/2027/ 的 500 元段落沒有連到 /500/')
+for path in PUB.rglob('*.html'):
+    check('before-use' not in path.read_text(encoding='utf-8'), f'{path.relative_to(PUB)} 還有 before-use')
 
 # 活動狀態：沒有核准文字或文字不齊就要建置失敗；其他狀態的文字不可流到前端。
 raw = json.loads((ROOT / 'data/campaign.json').read_text(encoding='utf-8'))

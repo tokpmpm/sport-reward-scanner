@@ -25,7 +25,9 @@ class NewYear(unittest.TestCase):
                 self.assertIn('<a class="nycard on-ink', before)
                 self.assertIn('免費做會動的', after.split('</a>')[0])
                 if name == '.':
-                    self.assertIn('id="before-use"', before)
+                    self.assertIn('id="stores"', before)
+                    self.assertIn('id="search"', before)
+                    self.assertNotIn('before-use', html)
                     self.assertIn('沒有條碼／不好掃', after)
                 elif name == '7-eleven':
                     self.assertIn('class="jump"', before)
