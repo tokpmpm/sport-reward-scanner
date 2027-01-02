@@ -7,7 +7,7 @@ import functools, http.server, os, re, sys, threading
 from playwright.sync_api import sync_playwright
 from check_lookup_browser import KNOWN, PUB, Quiet, check, delay, result_line, scans, shown
 
-NOTE = '搜尋暫時無法使用，請直接點下面的通路看清單。'
+NOTE = '搜尋暫時無法使用，請直接點上面的通路看清單。'
 STORES = {'7-eleven': 442, 'familymart': 335, 'hilife': 248, 'pxmart': 24, 'wanjiafu': 25}  # 官方清單合併同分類同名後的列數
 LATTE = [['search_product', {'search_term': '拿鐵', 'result_count': 80}]]
 
@@ -91,7 +91,7 @@ def main():
                 problems += off_problems(page, js)
                 page.locator('.store').first.click()
                 page.wait_for_load_state()
-                problems += list_problems(page, '7-eleven')
+                problems += list_problems(page, 'hilife')  # 首頁第一張通路卡
             check(f'掃碼失敗到通路清單：{label}', problems)
             page.context.close()
 
@@ -106,6 +106,52 @@ def main():
             if search_events(page) != (LATTE if path == '/' else []): problems.append(f'事件是 {search_events(page)}')
             check(f'正常搜尋 {path}', problems)
             page.context.close()
+
+        # ?q= 要捲到搜尋框；查看全部、收合、查無商品；結果不可超出寬度或被蓋住。
+        page = tab()
+        page.goto(base + '/?q=拿鐵')
+        page.wait_for_timeout(900)
+        problems = []
+        top = page.locator('#q').bounding_box()['y']
+        if not 0 <= top <= 844: problems.append(f'搜尋框不在畫面內（{top:.0f}）')
+        page.click('[data-search-more]')
+        if page.locator('a.search-row').count() != 80: problems.append('查看全部筆數不對')
+        page.locator('a.search-row').last.click(trial=True)  # 被別的區塊蓋住時會失敗
+        page.click('[data-search-less]')
+        if page.locator('a.search-row').count() != 6: problems.append('收合後筆數不對')
+        page.fill('#q', '沒有這種商品zzz')
+        if '目前沒找到' not in page.inner_text('[data-search-results]'): problems.append('查無商品沒有說明')
+        if page.evaluate('document.documentElement.scrollWidth>document.documentElement.clientWidth'): problems.append('左右捲動')
+        check('首頁搜尋：捲動、全部、收合、查無', problems)
+        page.context.close()
+
+        # 每個入口操作一次只送一個正確事件（外連全部擋掉，資料不會到 GA4）。
+        def one_event(label, path, selector, name, params):
+            page = tab()
+            page.goto(base + path)
+            page.evaluate("document.addEventListener('click',e=>e.preventDefault())")
+            before = len(scans(page))
+            page.click(selector)
+            sent = [x for x in scans(page)[before:] if not x[0].startswith('recommendation')]
+            ok = len(sent) == 1 and sent[0][0] == name and all(sent[0][1].get(k) == v for k, v in params.items())
+            check(label, [] if ok else [f'事件是 {sent}'])
+            page.context.close()
+
+        for slug, store in (('hilife', '萊爾富'), ('7-eleven', '7-ELEVEN'), ('pxmart', '全聯'), ('familymart', '全家'), ('wanjiafu', '萬家福／樂家康')):
+            one_event(f'事件：首頁 {store}', '/', f'.store[href="/{slug}/"]', 'store_click', {'store_name': store})
+        one_event('事件：首頁賀卡', '/', 'main .nycard', 'newyear_card_click', {'source_page': 'home'})
+        one_event('事件：/500/ 官網按鈕', '/500/', 'main a.btn[href^="https://500.gov.tw"]', 'official_link_click', {'link_url': 'https://500.gov.tw/registrant/'})
+
+        # 手機上店家按鈕兩欄，五家在第一、二屏內。
+        page = tab()
+        page.goto(base + '/')
+        boxes = [x.bounding_box() for x in page.locator('.store').all()]
+        problems = []
+        if not (boxes[0]['y'] == boxes[1]['y'] and boxes[2]['y'] == boxes[3]['y']): problems.append('不是兩欄')
+        bottom = max(b['y'] + b['height'] for b in boxes)
+        if bottom > 844 * 2: problems.append(f'超出第二屏（{bottom:.0f}）')
+        check('首頁店家兩欄且在前兩屏', problems)
+        page.context.close()
 
         # 逐格記錄，慢慢載入時不可閃出失敗說明。
         delay['/assets/official-data.js'] = 3

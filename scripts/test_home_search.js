@@ -4,7 +4,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('ass
 const pub=path.join(__dirname,'..','public');
 const page=fs.readFileSync(path.join(pub,'index.html'),'utf8');
 const files=[...page.matchAll(/<script src="(\/assets\/[^"]+)"/g)].map(m=>m[1]).filter(f=>!/analytics|recommendations/.test(f));
-const NOTE='搜尋暫時無法使用，請直接點下面的通路看清單。';
+const NOTE='搜尋暫時無法使用，請直接點上面的通路看清單。';
 const failures=[];let passed=0;
 
 function test(name,fn){try{fn();passed++;console.log(`✓ ${name}`)}catch(e){failures.push(name);console.log(`✗ ${name}：${e.message.split('\n')[0]}`)}}
